@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from lax.automation.audit import AutomationAuditLogger
+from lax.automation.browser_policy import mask_recipient_for_log, redact_sensitive_text
 from lax.automation.tools import (
     adjust_windows_volume,
     apply_approved_file_patch,
@@ -35,12 +36,10 @@ from lax.automation.tools import (
     validate_allowlisted_url,
     validate_safe_path,
 )
-from lax.automation.browser_policy import mask_recipient_for_log, redact_sensitive_text
 from lax.automation.tools.whatsapp_tools import (
     cancel_whatsapp_message,
     check_whatsapp_status,
     get_whatsapp_automator,
-    open_edge_browser,
     open_whatsapp_web,
     prepare_whatsapp_message_detailed,
     read_whatsapp_recent_detailed,

@@ -1020,6 +1020,9 @@ class TestLaxHybridAgentAndPersonality(unittest.TestCase):
     def test_setup_models_validator_and_safe_tar_extraction(self) -> None:
         """Verify local speech model validation detects missing/empty files and tar extraction blocks path traversal."""
         import io
+
+        # Empty temp root (with manifest copied) has missing required speech models
+        import shutil
         import tarfile
 
         from lax.scripts.setup_models import (
@@ -1027,9 +1030,6 @@ class TestLaxHybridAgentAndPersonality(unittest.TestCase):
             check_required_local_models,
             format_missing_models_message,
         )
-
-        # Empty temp root (with manifest copied) has missing required speech models
-        import shutil
 
         isolated_manifest = Path(self.temp_dir.name) / "lax" / "model_manifest.json"
         isolated_manifest.parent.mkdir(parents=True, exist_ok=True)

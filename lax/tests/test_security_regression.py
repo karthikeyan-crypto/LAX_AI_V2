@@ -46,6 +46,8 @@ from lax.memory.db import MemoryDatabase
 from lax.memory.retrieval import MemoryRetriever
 from lax.scripts.cloud_server_setup import (
     main as cloud_setup_main,
+)
+from lax.scripts.cloud_server_setup import (
     validate_chat_completion_payload,
     validate_gguf_file,
 )

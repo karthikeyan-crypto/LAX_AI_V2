@@ -11,11 +11,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from lax.automation.audit import AutomationAuditLogger
 from lax.automation.browser_manager import (
-    BrowserAutomationError,
     BrowserManager,
     EdgeNotFoundError,
     detect_edge_executable,
@@ -43,7 +42,6 @@ from lax.brain.persona import PersonaEngine
 from lax.core.config import LaxConfig
 from lax.memory.db import MemoryDatabase
 from lax.memory.retrieval import MemoryRetriever
-
 
 # ---------------------------------------------------------------------------
 # Lightweight Fake Playwright DOM for deterministic, zero-network unit tests

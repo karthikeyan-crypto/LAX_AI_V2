@@ -35,7 +35,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +53,7 @@ _PROJECT_ROOT = str(Path(__file__).resolve().parents[2])
 if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
-from lax.brain.llm_client import AGENT_PLAN_JSON_SCHEMA
+from lax.brain.llm_client import AGENT_PLAN_JSON_SCHEMA  # noqa: E402
 
 PF_AVX2_INSTRUCTIONS_AVAILABLE: int = 40
 
@@ -695,6 +695,7 @@ def evaluate_live_endpoint(
 def evaluate_system_metrics() -> SystemBenchmarkMetrics:
     """Measure live cold-start subsystem initialization, rule-planner accuracy on benchmark_dataset.json, and RSS footprint."""
     import logging
+
     from lax.automation.audit import AutomationAuditLogger
     from lax.automation.registry import ToolRegistry
     from lax.brain.agent import AgentOrchestrator

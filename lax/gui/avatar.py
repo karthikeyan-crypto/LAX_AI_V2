@@ -23,8 +23,6 @@ import random
 import time
 from pathlib import Path
 
-from typing import Any
-
 try:
     from PIL import Image, ImageTk
 except ImportError:  # pragma: no cover
