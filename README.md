@@ -1,6 +1,8 @@
-<!-- fx -->
-<p align="center"><img src="assets/readme/banner.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=waving&section=header&height=280&color=0:0d0221,45:b5179e,100:ff2bd6&text=LAX%20V2&fontColor=ffe6fa&fontSize=84&fontAlignY=36&desc=Local%20AI%20eXperience&descSize=26&descAlignY=58&animation=twinkling" width="100%" alt="LAX V2 - Local AI eXperience">
+<br>
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&duration=3200&pause=900&color=FF2BD6&center=true&vCenter=true&repeat=true&width=760&height=50&lines=Personal+AI+Companion;Hybrid+Voice+AI+Desktop+Agent;Local+Voice.+Cloud+Intelligence." alt="Personal AI Companion. Hybrid Voice AI Desktop Agent. Local Voice. Cloud Intelligence.">
+</div>
 
 # LAX V2 - Local AI eXperience
 
@@ -14,9 +16,9 @@ I am **Karthikeyan S**, a college student studying Artificial Intelligence and D
 
 > **Version note:** This is the V2 project iteration in the LAX V1 -> V2 project history. The Python package, web package, and model manifest currently use version `4.0.0`; that internal version value is separate from the V1/V2 repository names.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## Contents
 
@@ -41,9 +43,9 @@ I am **Karthikeyan S**, a college student studying Artificial Intelligence and D
 19. [Repository guide](#19-repository-guide)
 20. [License](#20-license)
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 1. Project at a glance
 
@@ -63,9 +65,9 @@ I am **Karthikeyan S**, a college student studying Artificial Intelligence and D
 
 The desktop app is a hybrid system, not a claim that every component runs locally in the default configuration. Local speech processing converts microphone audio into text. In cloud mode, LAX sends the text request and the prompt/context needed for the answer to the configured LAX cloud gateway. Audio capture, speech recognition, speech synthesis, the GUI, and local memory remain on the laptop.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 2. Target laptop and design decisions
 
@@ -89,9 +91,9 @@ python -m lax.scripts.benchmark --check-only
 
 The command reports CPU instruction-set support, core counts, total RAM, and currently available RAM without starting `llama-server`. Install the project dependencies first so `psutil` is available; the script's fallback behavior in a bare Python installation cannot reliably distinguish physical from logical core counts.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 3. Choose a language-model mode
 
@@ -105,9 +107,9 @@ The LLM mode is controlled in `lax/config.toml`, with private overrides in `lax/
 
 The local fallback is not a cloud replacement hidden inside the default. It is opt-in and requires a separately downloaded model and a CPU-compatible `llama-server` binary. The repository's default speech-model setup does not install either of those local LLM files.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 4. Architecture and data flow
 
@@ -153,9 +155,9 @@ LAX runs four cooperating processes: the Tkinter GUI plus three workers. They ex
 
 Using browser, search, WhatsApp, or other network tools can still contact those services when the user asks LAX to do so. “Local-only LLM” does not make external websites or messages offline.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 5. Features
 
@@ -221,9 +223,9 @@ Example requests:
 
 The user must review and confirm a prepared outgoing message. Never test messaging with an unintended recipient.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 6. Models and model files
 
@@ -266,9 +268,9 @@ models/
 
 Do not commit model weights or binaries. Download them after cloning with `python -m lax.scripts.setup_models` for the default local speech assets, or place them manually at the exact paths in `lax/model_manifest.json` and `lax/config.toml`. The optional local LLM requires `models/llama/llama-server.exe` and `models/llama/qwen2.5-0.5b-instruct-q4_k_m.gguf`. Place cloud GGUF files in `models/cloud/` only on the separately administered server.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 7. Install and run the desktop application
 
@@ -317,9 +319,9 @@ python -m lax.main
 
 The microphone starts stopped. Click **Start Listening** when ready. Use **Pause** or **Stop Mic** when you do not want LAX to listen. Use the chat input for typed messages.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 8. Use the cloud LLM
 
@@ -404,9 +406,9 @@ These PowerShell environment values last for that terminal session. The applicat
 
 Check the GUI's cloud status after launch. When the gateway is unavailable in the default cloud-only mode, LAX reports that state and does not start a local LLM automatically.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 9. Run without a cloud LLM
 
@@ -464,9 +466,9 @@ Do not use local mode until both files exist and the hardware check shows adequa
 
 If the cloud is not configured and local mode is not enabled, LAX still has local GUI, voice capture, speech recognition/synthesis, memory, and deterministic approved actions, but it does not gain full LLM reasoning. This is different from a complete offline conversational LLM. To get LLM responses without a cloud, install the optional local model described above.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 10. Use cloud-first hybrid fallback
 
@@ -486,9 +488,9 @@ model_path = "models/llama/qwen2.5-0.5b-instruct-q4_k_m.gguf"
 
 Set the cloud environment variables as in section 8. The default `start_local_on_boot = false` avoids starting the local fallback at launch when a cloud endpoint is configured but unavailable; the fallback can start lazily when needed. If cloud recovers, LAX can stop the local server after active local requests finish. Hybrid mode can use more laptop RAM than cloud-only mode, so it is not the recommended default for this machine.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 11. Personalization and configuration
 
@@ -544,9 +546,9 @@ continuous_listening_enabled = false
 
 The ASR name hints are local recognition hints; they do not guarantee spelling accuracy. Review speech transcripts before confirming any consequential action.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 12. Voice, memory, automation, and WhatsApp workflows
 
@@ -585,9 +587,9 @@ The action registry and `lax/automation/allowlist.json` define what LAX can atte
 
 WhatsApp selectors and website behavior can change. Treat a timeout or uncertain send as uncertain; do not assume that an automatic retry is safe.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 13. Desktop GUI and web dashboard
 
@@ -626,9 +628,9 @@ npm run build
 
 `npm run lint` runs the TypeScript compiler with `--noEmit`. `npm run build` creates the Vite production assets. `npm run preview` is Vite's static preview and does not itself start the Express `/api/lax/*` endpoints; use the Express server for the full inspector. The Python CI workflow currently does not build or lint this web component.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 14. Privacy and security
 
@@ -655,9 +657,9 @@ When cloud mode is active, the user's typed text or locally transcribed text, al
 
 The project is an educational engineering project. These controls reduce risk; they are not a security certification or a guarantee against every failure or attack.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 15. Tests, benchmarks, and development
 
@@ -712,9 +714,9 @@ An LLM benchmark requires a compatible binary/model or an explicitly configured 
 
 Training should be done only after reviewing the script, required hardware/dependencies, dataset provenance, model license, and the generated artifacts.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 16. Known limitations and release readiness
 
@@ -741,9 +743,9 @@ The following checks were performed on the target Windows environment on 2026-12
 * Browser interfaces can change, and external sites can fail or rate-limit automation.
 * The React source inspector and real device workflows need validation beyond the Python CI suite.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 17. What changed from V1 to V2
 
@@ -767,9 +769,9 @@ This comparison uses the public [LAX V1 repository and its documentation](https:
 
 The largest architectural trade-off is deliberate: V1 prioritized offline-first LLM inference; V2 prioritizes stronger cloud reasoning while keeping speech and desktop operations local. Users who do not want cloud LLM inference can select local mode, but must install and validate the extra local LLM files.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 18. What I studied and practiced
 
@@ -811,9 +813,9 @@ LAX is also my learning project. These are the engineering topics I practiced wh
 
 The model manifest is the authoritative place to check exact files, upstream links, revisions, licenses, and size estimates.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 19. Repository guide
 
@@ -845,13 +847,14 @@ LAX_AI_V2/
 
 Runtime data is not source code. Do not commit `.venv/`, `node_modules/`, `models/`, `data/`, personal configuration, local databases, voice recordings, or browser sessions.
 
-<!-- fx -->
-<p align="center"><img src="assets/readme/divider.svg" alt="" width="100%"></p>
-<!-- /fx -->
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
+</div>
 
 ## 20. License
 
 The LAX source code is licensed under the [MIT License](LICENSE). Downloaded model weights and third-party packages have their own terms; consult `lax/model_manifest.json` and each upstream project before use or redistribution.
-<!-- fx -->
-<p align="center"><img src="assets/readme/footer.svg" alt="" width="100%"></p>
-<!-- /fx -->
+
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=160&color=0:ff2bd6,55:b5179e,100:0d0221&reversal=true" width="100%" alt="">
+</div>
