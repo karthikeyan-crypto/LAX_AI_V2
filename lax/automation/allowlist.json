@@ -1,0 +1,170 @@
+{
+  "applications": {
+    "notepad": {
+      "target": "notepad.exe",
+      "process_names": ["notepad.exe"],
+      "aliases": ["notepad", "text editor"],
+      "risky": false,
+      "can_close": true,
+      "description": "Windows Notepad text editor"
+    },
+    "calculator": {
+      "target": "calc.exe",
+      "process_names": ["calculatorapp.exe", "calc.exe"],
+      "aliases": ["calculator", "calc"],
+      "risky": false,
+      "can_close": true,
+      "description": "Windows Calculator"
+    },
+    "explorer": {
+      "target": "explorer.exe",
+      "process_names": ["explorer.exe"],
+      "aliases": ["explorer", "file explorer"],
+      "risky": false,
+      "can_close": false,
+      "description": "Windows File Explorer"
+    },
+    "vscode": {
+      "target": "code",
+      "process_names": ["code.exe"],
+      "aliases": ["vs code", "vscode", "visual studio code", "code editor"],
+      "risky": false,
+      "can_close": true,
+      "description": "Visual Studio Code"
+    },
+    "chrome": {
+      "target": "chrome.exe",
+      "process_names": ["chrome.exe"],
+      "aliases": ["chrome", "google chrome"],
+      "risky": false,
+      "can_close": true,
+      "description": "Google Chrome browser"
+    },
+    "edge": {
+      "target": "msedge.exe",
+      "process_names": ["msedge.exe"],
+      "aliases": ["edge", "microsoft edge"],
+      "risky": false,
+      "can_close": true,
+      "description": "Microsoft Edge browser"
+    },
+    "terminal": {
+      "target": "wt.exe",
+      "process_names": ["windowsterminal.exe", "wt.exe"],
+      "aliases": ["terminal", "windows terminal"],
+      "risky": true,
+      "can_close": true,
+      "description": "Windows Terminal"
+    },
+    "task_manager": {
+      "target": "taskmgr.exe",
+      "process_names": ["taskmgr.exe"],
+      "aliases": ["task manager", "task_manager"],
+      "risky": true,
+      "can_close": false,
+      "description": "Windows Task Manager"
+    }
+  },
+  "websites": {
+    "github": {
+      "url": "https://github.com",
+      "risky": false,
+      "description": "GitHub code hosting"
+    },
+    "python_docs": {
+      "url": "https://docs.python.org/3/",
+      "risky": false,
+      "description": "Official Python 3 documentation"
+    },
+    "huggingface": {
+      "url": "https://huggingface.co",
+      "risky": false,
+      "description": "Hugging Face AI models & documentation"
+    },
+    "stackoverflow": {
+      "url": "https://stackoverflow.com",
+      "risky": false,
+      "description": "Stack Overflow developer Q&A"
+    },
+    "local_docs": {
+      "url": "http://127.0.0.1:8080",
+      "risky": false,
+      "description": "Local llama-server status page"
+    },
+    "whatsapp_web": {
+      "url": "https://web.whatsapp.com/",
+      "risky": false,
+      "description": "WhatsApp Web (manual QR login in dedicated Edge profile)"
+    },
+    "google": {
+      "url": "https://www.google.com/",
+      "risky": false,
+      "description": "Google Search"
+    }
+  },
+  "folders": {
+    "lax_project": {
+      "path": ".",
+      "description": "LAX AI project workspace"
+    },
+    "documents": {
+      "path": "~/Documents",
+      "description": "Owner Documents folder"
+    },
+    "desktop": {
+      "path": "~/Desktop",
+      "description": "Owner Desktop folder"
+    },
+    "downloads": {
+      "path": "~/Downloads",
+      "description": "Owner Downloads folder"
+    }
+  },
+  "search_roots": [
+    "Documents",
+    "Desktop",
+    "Downloads"
+  ],
+  "allowed_file_extensions": [
+    ".txt",
+    ".md",
+    ".py",
+    ".json",
+    ".toml",
+    ".sql",
+    ".csv",
+    ".log"
+  ],
+  "scripts": {
+    "check_hardware": {
+      "path": "lax/scripts/benchmark.py",
+      "args": ["--check-only"],
+      "risky": true,
+      "description": "Run LAX Phase 0 CPU AVX2 and RAM check"
+    },
+    "list_cloud_models": {
+      "path": "lax/scripts/cloud_server_setup.py",
+      "args": ["--list-models"],
+      "risky": false,
+      "description": "List evaluated cloud GGUF model candidates for InstaBox"
+    }
+  },
+  "desktop_actions": [
+    "minimize_all_windows",
+    "maximize_active_window",
+    "minimize_active_window",
+    "switch_window",
+    "take_screenshot"
+  ],
+  "browser_actions": [
+    "open_browser",
+    "open_url",
+    "search_google",
+    "read_page",
+    "click_element",
+    "fill_field",
+    "switch_tab",
+    "list_tabs",
+    "close_browser"
+  ]
+}

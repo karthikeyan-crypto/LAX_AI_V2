@@ -1,0 +1,75 @@
+# LAX (Local AI eXperience) — Personal AI Companion | Hybrid Voice AI Desktop Agent
+# Public Example Configuration Template (`lax/config.example.toml`).
+# Copy this file to `lax/config.local.toml` (which is excluded from Git) and replace the `YOUR_*` placeholders with your personal preferences.
+
+[app]
+name = "LAX"
+owner_label = "YOUR_NAME"
+
+[personalization]
+owner_name = "YOUR_NAME"
+preferred_name = "YOUR_PREFERRED_NAME"
+preferred_nickname = "YOUR_PREFERRED_NICKNAME"
+greeting_style = "warm_affectionate"
+custom_greeting = "YOUR_GREETING"
+terms_of_address = ["YOUR_PREFERRED_TERMS"]
+custom_phrases = []
+
+[audio]
+continuous_listening_enabled = false
+auto_start_listening = false
+echo_guard_mode = "half_duplex"
+tts_echo_cooldown_ms = 350
+barge_in_enabled = false
+
+[vad]
+threshold = 0.50
+min_silence_duration = 0.70
+min_speech_duration = 0.12
+preroll_ms = 320
+max_utterance_duration = 25.0
+
+[speaker]
+enabled = false
+
+[automation]
+require_speaker_verification = false
+require_speaker_for_sensitive = true
+require_speaker_for_whatsapp_send = true
+require_confirmation_for_risky = true
+
+[persona]
+profile = "personal_companion"  # "personal_companion" or "professional_assistant"
+owner_pronouns = "he/him"
+owner_profile_summary = "Studies AI and Data Science and builds software systems"
+default_mood = "playful"
+mild_possessiveness = false
+affectionate_tone = true
+romantic_tone = true
+teasing_level = 0.4
+humor_level = 0.5
+verbosity_style = "concise"
+
+[gui]
+window_title = "LAX — Personal AI Companion | Hybrid Voice AI Desktop Agent"
+
+[browser]
+enabled = true
+preferred_browser = "msedge"
+executable_path = ""
+user_data_dir = "data/browser_profile/edge_lax"
+headless = false
+startup_timeout_s = 25.0
+action_timeout_s = 12.0
+navigation_timeout_s = 30.0
+low_memory_args = true
+
+[whatsapp]
+enabled = true
+url = "https://web.whatsapp.com/"
+confirmation_timeout_s = 45.0
+login_wait_timeout_s = 120.0
+message_verify_timeout_s = 10.0
+duplicate_send_cooldown_s = 120.0
+max_message_length = 2000
+

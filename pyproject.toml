@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lax-hybrid-agent"
+version = "4.0.0"
+description = "A resource-aware Windows voice AI companion integrating cloud LLM reasoning, local speech processing, persistent memory and safe agentic desktop automation."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { file = "LICENSE" }
+authors = [
+  { name = "LAX Contributors" }
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+include = ["lax/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["lax/tests"]
+python_files = ["test_*.py"]

@@ -1,0 +1,6 @@
+{
+  "name": "LAX — Local AI eXperience",
+  "description": "Personal AI Companion | Hybrid Voice AI Desktop Agent (Local Voice. Cloud Intelligence.) — A resource-aware Windows voice AI companion integrating cloud LLM reasoning, local speech processing, persistent memory and safe agentic desktop automation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

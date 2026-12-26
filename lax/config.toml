@@ -1,0 +1,257 @@
+# LAX (Local AI eXperience) — Personal AI Companion | Hybrid Voice AI Desktop Agent
+# Master Public Configuration (Python 3.11+ tomllib).
+# To keep personal settings private, copy this file to `lax/config.local.toml` (git-ignored) and customize your values there.
+
+[app]
+name = "LAX"
+owner_label = "YOUR_NAME"
+log_dir = "data/logs"
+log_max_bytes = 5242880
+log_backup_count = 3
+ram_limit_mb = 1480
+ram_warning_mb = 1280
+ram_critical_free_mb = 200
+ram_warning_free_mb = 350
+idle_poll_ms = 50
+listening_watchdog_s = 20.0
+speaking_watchdog_s = 35.0
+preroll_ms = 220
+
+[personalization]
+owner_name = "YOUR_NAME"
+preferred_name = "YOUR_PREFERRED_NAME"
+preferred_nickname = "YOUR_PREFERRED_NICKNAME"
+greeting_style = "warm_affectionate"
+custom_greeting = "YOUR_GREETING"
+terms_of_address = ["YOUR_PREFERRED_TERMS"]
+custom_phrases = []
+
+[llm]
+provider_mode = "cloud"  # "cloud" (cloud-only default: local laptop runs speech pipeline only), "hybrid" (cloud + opt-in local fallback), "local"
+enable_local_fallback = false  # Keep false on 4 GB RAM laptop; set true only if opting into local Qwen 0.5B fallback
+start_local_on_boot = false
+stop_local_when_cloud_recovers = true
+server_binary = "models/llama/llama-server.exe"  # Requires win-noavx-x64 build if local fallback is enabled on non-AVX2 CPU
+model_path = "models/llama/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+host = "127.0.0.1"
+port = 8080
+ctx_size = 1536
+max_prompt_tokens_budget = 1150
+threads = 2
+batch_size = 128
+temperature = 0.72
+top_p = 0.9
+max_tokens = 160
+cache_prompt = true
+request_timeout_s = 45.0
+min_sentence_chars = 18
+min_sentence_words = 3
+
+[cloud_llm]
+enabled = true
+endpoint_env = "LAX_CLOUD_ENDPOINT"  # e.g. https://<your-instabox-host> (set in OS environment, never commit secrets)
+api_key_env = "LAX_CLOUD_API_KEY"    # Bearer token set in OS environment on both InstaBox and Windows laptop
+model_name = "qwen2.5-3b-instruct-q4_k_m.gguf"
+secondary_candidate = "granite-3.3-2b-instruct-Q4_K_M.gguf"
+ctx_size = 4096
+max_prompt_tokens_budget = 3072
+max_tokens = 320
+temperature = 0.65
+top_p = 0.9
+connect_timeout_s = 4.0
+read_timeout_s = 35.0
+max_retries = 2
+retry_backoff_s = 0.8
+health_cache_ttl_s = 15.0
+verify_tls = true
+enforce_https_remote = true
+
+[agent]
+enabled = true
+max_steps = 5
+step_timeout_s = 20.0
+max_retries_per_step = 1
+allow_local_fallback_planning = false
+report_step_progress = true
+
+[audio]
+sample_rate = 16000
+channels = 1
+frame_duration_ms = 30
+continuous_listening_enabled = false  # Opt-in via GUI Start Listening button so mic never activates silently
+auto_start_listening = false          # Set true in config.local.toml only if you explicitly want auto-listen on launch
+headphone_mode = false
+echo_guard_mode = "half_duplex"       # "half_duplex" prevents speaker feedback; "barge_in" active only in headphone_mode
+tts_echo_cooldown_ms = 350            # Short mute tail after TTS finishes so room echo is ignored
+barge_in_enabled = false              # Opt-in for headphone users to avoid open-speaker echo loops
+barge_in_min_verify_ms = 450
+barge_in_open_speaker_rms_floor = 0.035
+barge_in_bleed_ratio = 1.15
+input_device_index = -1
+output_device_index = -1
+max_queue_frames = 250
+mic_reconnect_interval_s = 2.0
+stereo_to_mono = true
+auto_resample = true
+trim_silence_rms_threshold = 0.018
+
+[vad]
+model_path = "models/sherpa/silero_vad.onnx"
+threshold = 0.50
+energy_threshold = 0.022
+min_silence_duration = 0.70           # Tolerates natural short mid-sentence pauses without cutting speech
+min_speech_duration = 0.12            # Retains short spoken commands while rejecting brief clicks
+preroll_ms = 320                      # Prepends buffered audio before speech start so first words are preserved
+max_utterance_duration = 25.0         # Bounds memory and forces clean endpointing on continuous noise/monologues
+window_size = 512
+
+[speaker]
+enabled = false                       # Disabled for normal conversation so anyone can talk to LAX
+model_path = "models/sherpa/wespeaker_en_voxceleb_CAM++.onnx"
+embedding_path = "data/speaker/owner_embedding.npy"
+enrollment_temp_dir = "data/speaker/temp_enrollment"
+cosine_threshold = 0.60
+min_enrollment_phrases = 5
+max_enrollment_phrases = 10
+min_utterance_duration_s = 0.35
+
+[asr]
+engine = "whisper_base_en_int8"  # Local Whisper Base English, CPU INT8 with LAX command/name hints
+lazy_load = true
+model_dir = "models/sherpa/streaming-zipformer-en-20M"
+whisper_model_dir = "models/asr/faster-whisper-base.en"
+encoder_name = "encoder-epoch-99-avg-1.int8.onnx"
+decoder_name = "decoder-epoch-99-avg-1.int8.onnx"
+joiner_name = "joiner-epoch-99-avg-1.int8.onnx"
+tokens_name = "tokens.txt"
+alt_zipformer_dir = "models/sherpa/sherpa-onnx-streaming-zipformer-en-2023-06-26"
+alt_encoder_name = "encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx"
+alt_decoder_name = "decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx"
+alt_joiner_name = "joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx"
+moonshine_dir = "models/sherpa/sherpa-onnx-moonshine-tiny-en-int8"
+moonshine_preprocessor = "preprocess.onnx"
+moonshine_encoder = "encode.int8.onnx"
+moonshine_uncached_decoder = "uncached_decode.int8.onnx"
+moonshine_cached_decoder = "cached_decode.int8.onnx"
+moonshine_tokens = "tokens.txt"
+beam_size = 3
+phrase_hints = [
+    "LAX", "open it", "open", "launch", "close", "Notepad", "Calculator", "File Explorer",
+    "Terminal", "Task Manager", "VS Code", "Visual Studio Code", "Microsoft Edge",
+    "Google Chrome", "WhatsApp", "YouTube", "project workspace", "Downloads", "Documents",
+    "Desktop", "GitHub", "Python docs", "Hugging Face", "Stack Overflow", "search Google",
+    "search the web", "search files", "find file", "read file", "create file", "create folder",
+    "copy file", "move file", "run script", "run tests", "syntax errors", "git status",
+    "git diff", "inspect workspace", "check system health", "check CPU", "check RAM",
+    "disk space", "set volume",
+    "speaker volume", "forty five", "fifty percent", "increase volume", "decrease volume",
+    "mute", "unmute", "screenshot", "minimize", "maximize", "switch window", "WhatsApp status",
+    "search contact", "send message", "yes confirm", "no cancel", "browser tabs", "switch tab",
+    "read page", "pause listening", "resume listening", "stop listening", "stop agent",
+    "retry cloud",
+]
+name_hints = []  # Add frequently used contact/person names in config.local.toml; these stay on this device.
+num_threads = 2
+chunk_ms = 160
+
+[tts]
+engine = "piper_amy_int8"  # "piper_amy_int8" (default proven baseline), "supertonic_v3_int8" (optional evaluated candidate with automatic Piper fallback)
+lazy_load = true
+num_threads = 2
+model_path = "models/piper/en_US-amy-medium.onnx"
+tokens_path = "models/piper/tokens.txt"
+espeak_data_dir = "models/piper/espeak-ng-data"
+supertonic_dir = "models/tts/sherpa-onnx-supertonic-tts-int8"
+supertonic_model_name = "model.int8.onnx"
+supertonic_tokens_name = "tokens.txt"
+supertonic_lexicon_name = "lexicon.txt"
+supertonic_data_dir = "espeak-ng-data"
+supertonic_speaker_id = 0
+sample_rate = 22050
+length_scale = 0.96
+noise_scale = 0.667
+noise_w = 0.8
+
+[persona]
+profile = "personal_companion"  # "personal_companion" (default warm/affectionate Personal AI Companion) or "professional_assistant"
+prompts_dir = "lax/brain/prompts"
+owner_gender = "male"
+owner_pronouns = "he/him"
+owner_profile_summary = "Studies AI and Data Science and builds software systems"
+default_mood = "playful"
+mild_possessiveness = false
+affectionate_tone = true
+romantic_tone = true
+teasing_level = 0.4
+humor_level = 0.5
+verbosity_style = "concise"
+honest_ai_disclosure = true
+serious_sticky_turns = 3
+crisis_helpline = "Tele-MANAS (India 24/7 toll-free mental health helpline): dial 14416 or 1800-891-4416"
+
+[emotion]
+speech_classifier_path = "models/emotion/speech_emotion_clf.npz"
+text_sentiment_onnx_path = "models/emotion/text_sentiment_int8.onnx"
+text_sentiment_vocab_path = "models/emotion/vocab.txt"
+speech_weight = 0.45
+text_weight = 0.55
+dominant_threshold = 0.42
+voiced_rms_threshold = 0.015
+
+[memory]
+db_path = "data/memory/lax_memory.sqlite3"
+schema_path = "lax/memory/schema.sql"
+embedding_onnx_path = "models/memory/all-MiniLM-L6-v2-int8.onnx"
+embedding_vocab_path = "models/memory/vocab.txt"
+short_term_turns = 8
+max_injected_memories = 4
+decay_rate_per_day = 0.03
+consolidation_idle_seconds = 180
+consolidation_min_rows = 6
+
+[automation]
+enabled = true
+allowlist_path = "lax/automation/allowlist.json"
+audit_log_path = "data/logs/automation_audit.jsonl"
+workspace_root = "."
+require_speaker_verification = false        # Allow approved low-risk actions (e.g., Open Notepad) when [speaker].enabled = false
+require_speaker_for_sensitive = true        # Sensitive/risky actions require verified voice OR explicit trusted local GUI Confirm click
+require_speaker_for_whatsapp_send = true    # WhatsApp sending ALWAYS requires verified voice OR explicit trusted local GUI Confirm click
+require_confirmation_for_risky = true
+confirmation_timeout_s = 15.0
+file_search_timeout_s = 2.0
+file_search_max_files = 2500
+max_read_bytes = 32768
+
+[browser]
+enabled = true
+preferred_browser = "msedge"
+executable_path = ""  # Optional override; auto-detects locally installed Microsoft Edge
+user_data_dir = "data/browser_profile/edge_lax"  # Dedicated persistent profile (local-only, git-ignored)
+headless = false
+startup_timeout_s = 25.0
+action_timeout_s = 12.0
+navigation_timeout_s = 30.0
+low_memory_args = true
+
+[whatsapp]
+enabled = true
+url = "https://web.whatsapp.com/"
+contact_aliases = {}  # Optional local spoken-name aliases mapped to exact WhatsApp contact or group names
+confirmation_timeout_s = 45.0
+login_wait_timeout_s = 120.0
+message_verify_timeout_s = 10.0
+duplicate_send_cooldown_s = 120.0
+max_message_length = 2000
+max_attachment_size_mb = 32
+
+[gui]
+window_title = "LAX — Personal AI Companion | Hybrid Voice AI Desktop Agent"
+width = 980
+height = 680
+fps = 24
+assets_dir = "lax/gui/assets"
+blink_interval_min_ms = 2600
+blink_interval_max_ms = 5400
+breath_cycle_ms = 3800
+lipsync_threshold_rms = 0.025

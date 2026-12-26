@@ -1,0 +1,260 @@
+{
+  "manifest_version": "4.0.0",
+  "project": "LAX — Local AI eXperience",
+  "identity": "Hybrid Voice AI Desktop Agent (Local Voice. Cloud Intelligence.)",
+  "hardware_targets": {
+    "local_laptop": {
+      "model": "HP 15s-du5023TU",
+      "cpu": "Intel Core i3 (no AVX2)",
+      "ram_gb": 4,
+      "gpu": "Intel UHD Integrated Graphics (CPU-only inference)",
+      "os": "Windows 10/11 (Python 3.11.9)",
+      "default_role": "Local Speech Pipeline, GUI, SQLite FTS5 Memory & Allowlisted Automation (No Local LLM Started by Default)"
+    },
+    "cloud_server": {
+      "platform": "InstaBox",
+      "vcpus": 4,
+      "ram_gb": 8,
+      "inference": "CPU-only llama.cpp (llama-server) behind authenticated Bearer gateway",
+      "default_role": "All LLM Conversation, Emotional Reasoning, Context Synthesis & Grammar-Constrained JSON Agent Planning"
+    }
+  },
+  "models": [
+    {
+      "id": "qwen2.5-3b-cloud",
+      "name": "Qwen2.5-3B-Instruct (Q4_K_M)",
+      "subsystem": "Cloud LLM (Primary Default)",
+      "role": "required_cloud",
+      "enabled_by_default": true,
+      "quantization": "Q4_K_M (GGUF)",
+      "version": "2.5-3B-Instruct",
+      "license": "Apache-2.0",
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",
+      "target_folder": "models/cloud",
+      "required_files": [
+        "models/cloud/qwen2.5-3b-instruct-q4_k_m.gguf"
+      ],
+      "expected_size_mb": 1930,
+      "est_rss_mb": 2600,
+      "notes": "Runs on 4-vCPU / 8 GB RAM InstaBox cloud server; never loaded on the 4 GB RAM laptop."
+    },
+    {
+      "id": "granite-3.3-2b-cloud",
+      "name": "IBM Granite-3.3-2B-Instruct (Q4_K_M)",
+      "subsystem": "Cloud LLM (Secondary Candidate)",
+      "role": "optional_candidate",
+      "enabled_by_default": false,
+      "quantization": "Q4_K_M (GGUF)",
+      "version": "3.3-2B-Instruct",
+      "license": "Apache-2.0",
+      "source_url": "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct-GGUF/resolve/main/granite-3.3-2b-instruct-Q4_K_M.gguf",
+      "target_folder": "models/cloud",
+      "required_files": [
+        "models/cloud/granite-3.3-2b-instruct-Q4_K_M.gguf"
+      ],
+      "expected_size_mb": 1550,
+      "est_rss_mb": 1900,
+      "notes": "Verified faster lower-RAM secondary cloud candidate on InstaBox."
+    },
+    {
+      "id": "silero-vad-v4",
+      "name": "Silero VAD v4 ONNX",
+      "subsystem": "Local Voice Activity Detection",
+      "role": "required_local_speech",
+      "enabled_by_default": true,
+      "quantization": "FP32/INT8 ONNX",
+      "version": "v4",
+      "license": "MIT",
+      "source_url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx",
+      "target_folder": "models/sherpa",
+      "required_files": [
+        "models/sherpa/silero_vad.onnx"
+      ],
+      "expected_size_mb": 2,
+      "est_rss_mb": 12,
+      "notes": "Segments active speech frames (30ms @ 16 kHz) for continuous hands-free listening and triggers incremental ASR frame streaming."
+    },
+    {
+      "id": "wespeaker-campp",
+      "name": "WeSpeaker VoxCeleb CAM++ Speaker Verification (Optional)",
+      "subsystem": "Optional Biometric Speaker Verification for Sensitive Actions",
+      "role": "optional_local_speech",
+      "enabled_by_default": false,
+      "quantization": "FP32 ONNX",
+      "version": "CAM++-en-voxceleb",
+      "license": "Apache-2.0",
+      "source_url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recog-models/wespeaker_en_voxceleb_CAM++.onnx",
+      "target_folder": "models/sherpa",
+      "required_files": [
+        "models/sherpa/wespeaker_en_voxceleb_CAM++.onnx"
+      ],
+      "expected_size_mb": 28,
+      "est_rss_mb": 42,
+      "notes": "Optional voice verification for sensitive voice confirmations only; normal conversation is open to any speaker."
+    },
+    {
+      "id": "zipformer-20m-int8",
+      "name": "Streaming Zipformer En 20M (INT8)",
+      "subsystem": "Local Streaming ASR (Optional)",
+      "role": "optional_candidate",
+      "enabled_by_default": false,
+      "quantization": "INT8 ONNX",
+      "version": "2023-02-17",
+      "license": "Apache-2.0",
+      "source_url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17.tar.bz2",
+      "target_folder": "models/sherpa/streaming-zipformer-en-20M",
+      "required_files": [
+        "models/sherpa/streaming-zipformer-en-20M/encoder-epoch-99-avg-1.int8.onnx",
+        "models/sherpa/streaming-zipformer-en-20M/decoder-epoch-99-avg-1.int8.onnx",
+        "models/sherpa/streaming-zipformer-en-20M/joiner-epoch-99-avg-1.int8.onnx",
+        "models/sherpa/streaming-zipformer-en-20M/tokens.txt"
+      ],
+      "expected_size_mb": 26,
+      "est_rss_mb": 65,
+      "notes": "Optional incremental streaming transducer; selectable via [asr] engine = 'zipformer_20m_int8'."
+    },
+    {
+      "id": "zipformer-2023-06-26-int8",
+      "name": "Streaming Zipformer En 2023-06-26 (INT8)",
+      "subsystem": "Local Streaming ASR (Higher-Accuracy Candidate)",
+      "role": "optional_candidate",
+      "enabled_by_default": false,
+      "quantization": "INT8 ONNX",
+      "version": "2023-06-26",
+      "license": "Apache-2.0",
+      "source_url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2",
+      "target_folder": "models/sherpa/sherpa-onnx-streaming-zipformer-en-2023-06-26",
+      "required_files": [
+        "models/sherpa/sherpa-onnx-streaming-zipformer-en-2023-06-26/encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+        "models/sherpa/sherpa-onnx-streaming-zipformer-en-2023-06-26/decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+        "models/sherpa/sherpa-onnx-streaming-zipformer-en-2023-06-26/joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+        "models/sherpa/sherpa-onnx-streaming-zipformer-en-2023-06-26/tokens.txt"
+      ],
+      "expected_size_mb": 72,
+      "est_rss_mb": 135,
+      "notes": "Selectable via [asr] engine = 'zipformer_2023_06_26_int8'."
+    },
+    {
+      "id": "moonshine-tiny-int8",
+      "name": "Moonshine Tiny En (INT8)",
+      "subsystem": "Optional Local Offline Short-Command ASR",
+      "role": "optional_candidate",
+      "enabled_by_default": false,
+      "quantization": "INT8 ONNX",
+      "version": "tiny-en-int8",
+      "license": "MIT",
+      "source_url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-tiny-en-int8.tar.bz2",
+      "target_folder": "models/sherpa/sherpa-onnx-moonshine-tiny-en-int8",
+      "required_files": [
+        "models/sherpa/sherpa-onnx-moonshine-tiny-en-int8/preprocess.onnx",
+        "models/sherpa/sherpa-onnx-moonshine-tiny-en-int8/encode.int8.onnx",
+        "models/sherpa/sherpa-onnx-moonshine-tiny-en-int8/uncached_decode.int8.onnx",
+        "models/sherpa/sherpa-onnx-moonshine-tiny-en-int8/cached_decode.int8.onnx",
+        "models/sherpa/sherpa-onnx-moonshine-tiny-en-int8/tokens.txt"
+      ],
+      "expected_size_mb": 34,
+      "est_rss_mb": 78,
+      "notes": "Optional low-RAM offline English recognizer; selectable via [asr] engine = 'moonshine_tiny_int8'."
+    },
+    {
+      "id": "whisper-base-en-int8",
+      "name": "Whisper Base English (CTranslate2, CPU INT8)",
+      "subsystem": "Local Offline Command ASR (Default)",
+      "role": "required_local_speech",
+      "enabled_by_default": true,
+      "quantization": "CTranslate2 INT8 CPU",
+      "version": "Systran faster-whisper-base.en @ 3d3d5dee26484f91867d81cb899cfcf72b96be6c",
+      "license": "MIT",
+      "source_url": "https://huggingface.co/Systran/faster-whisper-base.en",
+      "huggingface_repo_id": "Systran/faster-whisper-base.en",
+      "revision": "3d3d5dee26484f91867d81cb899cfcf72b96be6c",
+      "target_folder": "models/asr/faster-whisper-base.en",
+      "required_files": [
+        "models/asr/faster-whisper-base.en/config.json",
+        "models/asr/faster-whisper-base.en/model.bin",
+        "models/asr/faster-whisper-base.en/tokenizer.json",
+        "models/asr/faster-whisper-base.en/vocabulary.txt"
+      ],
+      "expected_size_mb": 145,
+      "est_rss_mb": 450,
+      "notes": "Runs locally on CPU with INT8; initial_prompt biases recognition toward configured LAX commands and names. Files are pinned to an immutable Hugging Face revision."
+    },
+    {
+      "id": "piper-amy-medium",
+      "name": "Piper VITS en_US-amy-medium (In-Process sherpa-onnx)",
+      "subsystem": "Local Neural TTS (Default Baseline)",
+      "role": "required_local_speech",
+      "enabled_by_default": true,
+      "quantization": "ONNX VITS (22,050 Hz)",
+      "version": "en_US-amy-medium",
+      "license": "MIT",
+      "source_url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium.tar.bz2",
+      "target_folder": "models/piper",
+      "required_files": [
+        "models/piper/en_US-amy-medium.onnx",
+        "models/piper/tokens.txt",
+        "models/piper/espeak-ng-data"
+      ],
+      "expected_size_mb": 64,
+      "est_rss_mb": 95,
+      "notes": "Warm in-process sentence synthesis returning (pcm_float32, 22050)."
+    },
+    {
+      "id": "supertonic-tts-v3-int8",
+      "name": "Supertonic TTS v3 (INT8 Evaluation Candidate)",
+      "subsystem": "Local Neural TTS (Optional Candidate)",
+      "role": "optional_candidate",
+      "enabled_by_default": false,
+      "quantization": "INT8 ONNX (24,000 / 44,100 Hz)",
+      "version": "v3-int8",
+      "license": "Apache-2.0",
+      "source_url": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models",
+      "target_folder": "models/tts/sherpa-onnx-supertonic-tts-int8",
+      "required_files": [
+        "models/tts/sherpa-onnx-supertonic-tts-int8/model.int8.onnx",
+        "models/tts/sherpa-onnx-supertonic-tts-int8/tokens.txt"
+      ],
+      "expected_size_mb": 78,
+      "est_rss_mb": 120,
+      "notes": "Selectable via [tts] engine = 'supertonic_v3_int8'; falls back to Piper Amy Medium if absent."
+    },
+    {
+      "id": "minilm-l6-v2-int8",
+      "name": "all-MiniLM-L6-v2 Semantic Memory Encoder (INT8)",
+      "subsystem": "Local Hybrid Memory & Distress Semantic Guard",
+      "role": "optional_candidate",
+      "enabled_by_default": true,
+      "quantization": "INT8 ONNX",
+      "version": "L6-v2",
+      "license": "Apache-2.0",
+      "source_url": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_quantized.onnx",
+      "target_folder": "models/memory",
+      "required_files": [
+        "models/memory/all-MiniLM-L6-v2-int8.onnx",
+        "models/memory/vocab.txt"
+      ],
+      "expected_size_mb": 23,
+      "est_rss_mb": 45,
+      "notes": "Optional 384-D semantic scorer paired with SQLite FTS5 BM25 keyword retrieval."
+    },
+    {
+      "id": "qwen2.5-0.5b-local-optin",
+      "name": "Qwen2.5-0.5B-Instruct (Q4_K_M) + llama-server (win-noavx-x64)",
+      "subsystem": "Optional Local LLM Fallback (Disabled by Default)",
+      "role": "optional_local_llm",
+      "enabled_by_default": false,
+      "quantization": "Q4_K_M (GGUF) + No-AVX x64 Binary",
+      "version": "2.5-0.5B-Instruct",
+      "license": "Apache-2.0 / MIT",
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "target_folder": "models/llama",
+      "required_files": [
+        "models/llama/llama-server.exe",
+        "models/llama/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+      ],
+      "expected_size_mb": 415,
+      "est_rss_mb": 740,
+      "notes": "DISABLED by default (provider_mode='cloud', enable_local_fallback=false). If enabled on non-AVX2 Intel Core i3, MUST use llama-*-bin-win-noavx-x64.zip (never AVX2 builds)."
+    }
+  ]
+}

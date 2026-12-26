@@ -1,0 +1,26 @@
+# LAX V4 (Local AI eXperience) — Pinned Runtime Dependencies (Python 3.11.9, 64-bit, Windows 10/11 & Linux CI)
+# Built-in Python 3.11 standard library modules used: tomllib, sqlite3, tkinter, multiprocessing, ctypes, pathlib, logging, hashlib
+
+# Core HTTP & System Monitoring
+requests==2.32.3
+psutil==6.1.1
+
+# Offline CPU Whisper ASR, sherpa-onnx VAD / optional streaming ASR / speaker verification / in-process Piper TTS
+sherpa-onnx==1.12.26
+onnxruntime==1.20.1
+faster-whisper==1.1.1
+
+# Audio Capture, Playback & Signal Processing (MFCC, Pitch, RMS Energy, Resampling)
+sounddevice==0.5.1
+numpy==1.26.4
+scipy==1.14.1
+
+# Desktop GUI & Windows Volume / Automation
+Pillow==11.1.0
+pycaw==20240210; sys_platform == "win32"
+comtypes==1.4.8; sys_platform == "win32"
+PyAutoGUI==0.9.54; sys_platform == "win32"
+
+# Local Browser Automation (uses locally installed Microsoft Edge; no separate Chromium download needed)
+playwright==1.49.1
+

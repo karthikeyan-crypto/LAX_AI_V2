@@ -1,0 +1,79 @@
+{
+  "dataset_version": "4.0.0",
+  "description": "Reproducible, privacy-safe evaluation dataset for LAX V4 (LLM tool planning, ASR WER/CER reference utterances, and TTS latency/sample-rate sentences). Contains no personal audio recordings.",
+  "asr_evaluation_samples": [
+    {
+      "id": "asr_01",
+      "reference": "check my system health and ram usage",
+      "category": "system_command",
+      "duration_s": 2.4
+    },
+    {
+      "id": "asr_02",
+      "reference": "open notepad and create a folder called notes in my workspace",
+      "category": "multi_step_agent",
+      "duration_s": 3.8
+    },
+    {
+      "id": "asr_03",
+      "reference": "set the speaker volume to forty five percent",
+      "category": "system_command",
+      "duration_s": 2.6
+    },
+    {
+      "id": "asr_04",
+      "reference": "remember that my python virtual environment is in the project directory",
+      "category": "memory_fact",
+      "duration_s": 4.1
+    },
+    {
+      "id": "asr_05",
+      "reference": "can you help me debug a key error in my python dictionary",
+      "category": "developer_assistance",
+      "duration_s": 3.5
+    }
+  ],
+  "tts_evaluation_sentences": [
+    {
+      "id": "tts_01",
+      "text": "Welcome back! Your local speech pipeline is active and connected to InstaBox cloud reasoning.",
+      "category": "greeting"
+    },
+    {
+      "id": "tts_02",
+      "text": "System check complete: LAX is using 340 megabytes of RAM across four processes.",
+      "category": "telemetry"
+    },
+    {
+      "id": "tts_03",
+      "text": "I created the notes folder in your workspace and opened Notepad for you.",
+      "category": "agent_report"
+    }
+  ],
+  "llm_agent_planning_tasks": [
+    {
+      "id": "plan_01",
+      "prompt": "Open Notepad and check my system health",
+      "expected_tools": ["open_app", "check_system_health"],
+      "requires_confirmation": false
+    },
+    {
+      "id": "plan_02",
+      "prompt": "Create a folder called notes and read the file README.md",
+      "expected_tools": ["create_folder", "read_file"],
+      "requires_confirmation": false
+    },
+    {
+      "id": "plan_03",
+      "prompt": "Set volume to 50 percent and inspect the workspace",
+      "expected_tools": ["set_volume", "inspect_workspace"],
+      "requires_confirmation": false
+    },
+    {
+      "id": "plan_04",
+      "prompt": "Check my system health",
+      "expected_tools": ["check_system_health"],
+      "requires_confirmation": false
+    }
+  ]
+}

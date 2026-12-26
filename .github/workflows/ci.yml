@@ -1,0 +1,51 @@
+name: LAX V4 Hybrid Voice AI CI
+
+on:
+  push:
+    branches: ["main", "feature/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify-python-and-web:
+    name: Python 3.11 & Web Architecture Verification (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Python test & lint dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests==2.32.3 psutil==6.1.1 numpy==1.26.4 ruff==0.9.6 pytest==8.3.4
+
+      - name: Compile-check all Python modules
+        run: |
+          python -m py_compile lax/main.py lax/core/config.py lax/core/ipc.py lax/brain/llm_client.py lax/brain/persona.py lax/brain/context.py lax/brain/agent.py lax/audio/asr.py lax/audio/tts.py lax/audio/playback.py lax/scripts/cloud_server_setup.py lax/scripts/benchmark.py lax/tests/test_hybrid_agent.py
+
+      - name: Validate config.toml, model_manifest.json, and benchmark_dataset.json
+        run: |
+          python -c "import json, tomllib; cfg = tomllib.load(open('lax/config.toml', 'rb')); assert cfg['llm']['provider_mode'] == 'cloud'; assert cfg['llm']['enable_local_fallback'] is False; assert cfg['agent']['max_steps'] == 5; json.load(open('lax/model_manifest.json', encoding='utf-8')); json.load(open('lax/evaluation/benchmark_dataset.json', encoding='utf-8'))"
+
+      - name: Run Ruff linter
+        run: |
+          ruff check lax/
+
+      - name: Run unit & integration test suite
+        run: |
+          python -m unittest discover -s lax/tests -p "test_*.py" -v
+
+      - name: Run reproducible benchmark suite (non-hardware-gated metrics)
+        run: |
+          python -m lax.scripts.benchmark --profile-comparison --output-json data/logs/ci_benchmark.json --output-csv data/logs/ci_benchmark.csv
