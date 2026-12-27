@@ -4,10 +4,10 @@
   "identity": "Hybrid Voice AI Desktop Agent (Local Voice. Cloud Intelligence.)",
   "hardware_targets": {
     "local_laptop": {
-      "model": "HP 15s-du5023TU",
-      "cpu": "Intel Core i3 (no AVX2)",
+      "model": "Windows laptop",
+      "cpu": "CPU-only (no AVX2)",
       "ram_gb": 4,
-      "gpu": "Intel UHD Integrated Graphics (CPU-only inference)",
+      "gpu": "Integrated graphics (CPU-only inference)",
       "os": "Windows 10/11 (Python 3.11.9)",
       "default_role": "Local Speech Pipeline, GUI, SQLite FTS5 Memory & Allowlisted Automation (No Local LLM Started by Default)"
     },
@@ -254,7 +254,7 @@
       ],
       "expected_size_mb": 415,
       "est_rss_mb": 740,
-      "notes": "DISABLED by default (provider_mode='cloud', enable_local_fallback=false). If enabled on non-AVX2 Intel Core i3, MUST use llama-*-bin-win-noavx-x64.zip (never AVX2 builds)."
+      "notes": "DISABLED by default (provider_mode='cloud', enable_local_fallback=false). If enabled without AVX2 support, MUST use llama-*-bin-win-noavx-x64.zip (never AVX2 builds)."
     }
   ]
 }

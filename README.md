@@ -1,9 +1,3 @@
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&section=header&height=280&color=0:0d0221,45:b5179e,100:ff2bd6&text=LAX%20V2&fontColor=ffe6fa&fontSize=84&fontAlignY=36&desc=Local%20AI%20eXperience&descSize=26&descAlignY=58&animation=twinkling" width="100%" alt="LAX V2 - Local AI eXperience">
-<br>
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&duration=3200&pause=900&color=FF2BD6&center=true&vCenter=true&repeat=true&width=760&height=50&lines=Personal+AI+Companion;Hybrid+Voice+AI+Desktop+Agent;Local+Voice.+Cloud+Intelligence." alt="Personal AI Companion. Hybrid Voice AI Desktop Agent. Local Voice. Cloud Intelligence.">
-</div>
-
 # LAX V2 - Local AI eXperience
 
 **Personal AI Companion | Hybrid Voice AI Desktop Agent**
@@ -15,10 +9,6 @@ LAX is a Windows desktop AI companion built to run on the laptop I have, not on 
 I am **Karthikeyan S**, a college student studying Artificial Intelligence and Data Science. I started LAX to improve my knowledge by building and testing a complete AI application: audio input, inference, memory, user interface, automation, privacy boundaries, and evaluation. LAX V2 continues the work in [LAX V1](https://github.com/karthikeyan-crypto/LAX_AI_V1).
 
 > **Version note:** This is the V2 project iteration in the LAX V1 -> V2 project history. The Python package, web package, and model manifest currently use version `4.0.0`; that internal version value is separate from the V1/V2 repository names.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## Contents
 
@@ -42,10 +32,7 @@ I am **Karthikeyan S**, a college student studying Artificial Intelligence and D
 18. [What I studied and practiced](#18-what-i-studied-and-practiced)
 19. [Repository guide](#19-repository-guide)
 20. [License](#20-license)
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
+21. [Implementation and reconstruction specification](#21-implementation-and-reconstruction-specification)
 
 ## 1. Project at a glance
 
@@ -64,10 +51,6 @@ I am **Karthikeyan S**, a college student studying Artificial Intelligence and D
 | Project license | MIT; each downloaded model has its own license and source in `lax/model_manifest.json` |
 
 The desktop app is a hybrid system, not a claim that every component runs locally in the default configuration. Local speech processing converts microphone audio into text. In cloud mode, LAX sends the text request and the prompt/context needed for the answer to the configured LAX cloud gateway. Audio capture, speech recognition, speech synthesis, the GUI, and local memory remain on the laptop.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## 2. Target laptop and design decisions
 
@@ -91,10 +74,6 @@ python -m lax.scripts.benchmark --check-only
 
 The command reports CPU instruction-set support, core counts, total RAM, and currently available RAM without starting `llama-server`. Install the project dependencies first so `psutil` is available; the script's fallback behavior in a bare Python installation cannot reliably distinguish physical from logical core counts.
 
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
-
 ## 3. Choose a language-model mode
 
 The LLM mode is controlled in `lax/config.toml`, with private overrides in `lax/config.local.toml`.
@@ -106,10 +85,6 @@ The LLM mode is controlled in `lax/config.toml`, with private overrides in `lax/
 | **Hybrid** | `provider_mode = "hybrid"` and `enable_local_fallback = true` | Uses cloud first and can start the local model when cloud is unavailable. It can stop the local server again after cloud recovery. | Users who need an offline fallback and have installed the local binary/model |
 
 The local fallback is not a cloud replacement hidden inside the default. It is opt-in and requires a separately downloaded model and a CPU-compatible `llama-server` binary. The repository's default speech-model setup does not install either of those local LLM files.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## 4. Architecture and data flow
 
@@ -154,10 +129,6 @@ LAX runs four cooperating processes: the Tkinter GUI plus three workers. They ex
 5. In local mode, LLM inference also runs on the laptop. The app does not require cloud endpoint/key environment variables for that mode.
 
 Using browser, search, WhatsApp, or other network tools can still contact those services when the user asks LAX to do so. “Local-only LLM” does not make external websites or messages offline.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## 5. Features
 
@@ -208,9 +179,9 @@ Safety boundaries include:
 
 * Uses locally installed Microsoft Edge through Playwright and a dedicated persistent profile at `data/browser_profile/edge_lax`.
 * The first login is completed by scanning WhatsApp Web's QR code in the visible Edge window.
-* Contact ambiguity and mismatched name/phone details are handled before sending.
+* Contact names are searched case-insensitively; ambiguous matches and mismatched name/phone details are handled before sending.
 * Sending is draft-first: check the recipient and message, then explicitly confirm. A trusted GUI confirmation is available; sensitive voice confirmation follows the configured speaker policy.
-* Attachments are selected locally, checked against configured size limits, and bound to a confirmation flow.
+* Documents are selected locally and uploaded through WhatsApp's **Document** attachment flow; files are checked against the configured size limit (32 MB by default) and bound to a confirmation flow.
 * The app records a durable send journal to help avoid duplicate sends after uncertain outcomes.
 * WhatsApp automation is not bulk messaging, does not provide calls, and is not a substitute for reviewing a recipient and draft yourself.
 
@@ -218,59 +189,62 @@ Example requests:
 
 * “Open WhatsApp.”
 * “Check WhatsApp status.”
-* “Find [contact] and prepare a message saying [message].”
+* “Message [contact]” or “Message [contact] as [message].”
+* After choosing among duplicate contacts, reply with the contact name; this only selects a recipient. LAX still requires a separate trusted send confirmation.
+* After LAX asks what to send, “Send him [message]” drafts only the message text.
 * “Search Google for Python Playwright documentation.”
 
 The user must review and confirm a prepared outgoing message. Never test messaging with an unintended recipient.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## 6. Models and model files
 
 `lax/model_manifest.json` is the source of truth for model IDs, licenses, URLs, expected files, roles, estimated storage, and estimated resident memory. The estimates are not measurements on every laptop.
 
-| Model | Role in this project | Status/default | Approx. file / RSS estimate |
-|---|---|---|---|
-| Qwen2.5-3B-Instruct Q4_K_M | Primary cloud LLM | Cloud default; intended for the 4-vCPU / 8-GB server | 1,930 MB / 2,600 MB on server |
-| Granite-3.3-2B-Instruct Q4_K_M | Secondary cloud candidate | Optional; not the default | 1,550 MB / 1,900 MB on server |
-| Qwen2.5-0.5B-Instruct Q4_K_M | Local LLM fallback | Optional; disabled by default | 415 MB / 740 MB estimate |
-| Silero VAD v4 | Local voice activity detection | Required local speech model | 2 MB / 12 MB |
-| Whisper Base English INT8 | Local offline ASR | Default local ASR | 145 MB / 450 MB |
-| Zipformer English 20M INT8 | Local streaming ASR | Optional alternative | 26 MB / 65 MB |
-| Zipformer English 2023-06-26 INT8 | Local streaming ASR | Optional alternative | 72 MB / 135 MB |
-| Moonshine Tiny English INT8 | Local short-command ASR | Optional alternative | 34 MB / 78 MB |
-| Piper `en_US-amy-medium` | Local TTS | Default | 64 MB / 95 MB |
-| Supertonic TTS v3 INT8 | Local TTS | Optional candidate | 78 MB / 120 MB |
-| WeSpeaker CAM++ | Optional speaker verification | Off by default | 28 MB / 42 MB |
-| MiniLM-L6-v2 INT8 | Optional semantic memory encoder | Optional; FTS5 still works without it | 23 MB / 45 MB |
+**Model weights and runtime model assets are not included in this workspace or repository.** They were removed to reduce the project size. The model directories are retained as empty directories, with `.gitkeep` markers so GitHub preserves the intended layout. Do not commit downloaded weights, voice data, or model caches.
 
-The local speech setup script checks/downloads Silero VAD, Whisper Base, and Piper. It can also include WeSpeaker and MiniLM with `--include-speaker` and `--include-memory`. It does **not** download the local Qwen GGUF, a llama.cpp executable, or every optional ASR/TTS candidate.
+| Model | Role in this project | Status/default | Storage path | Approx. file / RSS estimate |
+|---|---|---|---|---|
+| Qwen2.5-3B-Instruct Q4_K_M | Primary cloud LLM | Cloud default; intended for the 4-vCPU / 8-GB server | `models/cloud/` on cloud host | 1,930 MB / 2,600 MB on server |
+| Granite-3.3-2B-Instruct Q4_K_M | Secondary cloud candidate | Optional; not the default | `models/cloud/` on cloud host | 1,550 MB / 1,900 MB on server |
+| Qwen2.5-0.5B-Instruct Q4_K_M | Local LLM fallback | Optional; disabled by default | `models/llama/` | 415 MB / 740 MB estimate |
+| Silero VAD v4 | Local voice activity detection | Required local speech model | `models/sherpa/silero_vad.onnx` | 2 MB / 12 MB |
+| Whisper Base English INT8 | Local offline ASR | Default local ASR | `models/asr/faster-whisper-base.en/` | 145 MB / 450 MB |
+| Zipformer English 20M INT8 | Local streaming ASR | Optional alternative | `models/sherpa/streaming-zipformer-en-20M/` | 26 MB / 65 MB |
+| Zipformer English 2023-06-26 INT8 | Local streaming ASR | Optional alternative | `models/sherpa/sherpa-onnx-streaming-zipformer-en-2023-06-26/` | 72 MB / 135 MB |
+| Moonshine Tiny English INT8 | Local short-command ASR | Optional alternative | `models/sherpa/sherpa-onnx-moonshine-tiny-en-int8/` | 34 MB / 78 MB |
+| Piper `en_US-amy-medium` | Local TTS | Default | `models/piper/` (including `espeak-ng-data/`) | 64 MB / 95 MB |
+| Supertonic TTS v3 INT8 | Local TTS | Optional candidate | `models/tts/sherpa-onnx-supertonic-tts-int8/` | 78 MB / 120 MB |
+| WeSpeaker CAM++ | Optional speaker verification | Off by default | `models/sherpa/wespeaker_en_voxceleb_CAM++.onnx` | 28 MB / 42 MB |
+| MiniLM-L6-v2 INT8 | Optional semantic memory encoder | Optional; FTS5 still works without it | `models/memory/` | 23 MB / 45 MB |
 
-The script uses HTTPS, checks required paths, pins the Whisper snapshot to the manifest revision, and rejects unsafe archive extraction paths. Model code and weights have separate licenses; review the model's license in the manifest and at the upstream source before redistribution.
+Restore the default local speech models after installing Python dependencies:
 
-### Model folders in this repository
+```powershell
+python -m lax.scripts.setup_models --check-only
+python -m lax.scripts.setup_models
+```
 
-The published repository intentionally does not include downloaded model weights or binaries. The model directories are retained as placeholders only:
+The first command reports the expected missing files before download. The second downloads Silero VAD, Whisper Base, and Piper from the HTTPS sources and pinned revision in `lax/model_manifest.json`. It does not download the local Qwen GGUF, a llama.cpp executable, or every optional ASR/TTS candidate. `--include-speaker` opts into WeSpeaker. The optional MiniLM entry also requires `vocab.txt`, but its current manifest provides only the ONNX URL; obtain both files from the upstream model source and verify `python -m lax.scripts.setup_models --include-memory --check-only` before enabling semantic memory.
+
+The intended storage layout is:
 
 ```text
 models/
-|-- asr/                  # faster-whisper-base.en model files
-|-- cloud/                # optional cloud-host GGUF files
-|-- emotion/              # optional emotion classifier assets
-|-- llama/                # llama-server.exe and optional local GGUF
-|-- memory/               # optional MiniLM ONNX encoder and vocabulary
-|-- piper/                # Piper ONNX model, tokens, and espeak-ng-data
-|-- sherpa/               # Silero VAD and optional Sherpa-ONNX ASR files
-`-- tts/                  # optional Supertonic TTS files
+|-- asr/faster-whisper-base.en/                  # Whisper snapshot files
+|-- cloud/                                       # Cloud-hosted GGUF files (cloud host only)
+|-- emotion/                                     # Optional emotion-classifier assets
+|-- llama/                                       # Optional local GGUF and llama-server executable
+|-- memory/                                      # Optional MiniLM ONNX and vocabulary
+|-- piper/                                       # Piper ONNX, tokens, and eSpeak data
+|   `-- espeak-ng-data/
+|-- sherpa/                                      # Silero VAD, speaker model, sherpa model folders
+|   |-- sherpa-onnx-moonshine-tiny-en-int8/
+|   |-- sherpa-onnx-streaming-zipformer-en-2023-06-26/
+|   `-- streaming-zipformer-en-20M/
+`-- tts/sherpa-onnx-supertonic-tts-int8/         # Optional Supertonic assets
 ```
 
-Do not commit model weights or binaries. Download them after cloning with `python -m lax.scripts.setup_models` for the default local speech assets, or place them manually at the exact paths in `lax/model_manifest.json` and `lax/config.toml`. The optional local LLM requires `models/llama/llama-server.exe` and `models/llama/qwen2.5-0.5b-instruct-q4_k_m.gguf`. Place cloud GGUF files in `models/cloud/` only on the separately administered server.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
+The script uses HTTPS, checks required paths, pins the Whisper snapshot to the manifest revision, and rejects unsafe archive extraction paths. Model code and weights have separate licenses; review the model's license in the manifest and at the upstream source before redistribution.
 
 ## 7. Install and run the desktop application
 
@@ -318,10 +292,6 @@ python -m lax.main
 ```
 
 The microphone starts stopped. Click **Start Listening** when ready. Use **Pause** or **Stop Mic** when you do not want LAX to listen. Use the chat input for typed messages.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## 8. Use the cloud LLM
 
@@ -406,10 +376,6 @@ These PowerShell environment values last for that terminal session. The applicat
 
 Check the GUI's cloud status after launch. When the gateway is unavailable in the default cloud-only mode, LAX reports that state and does not start a local LLM automatically.
 
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
-
 ## 9. Run without a cloud LLM
 
 The local-only LLM path is optional. It requires a compatible local binary and model that are **not present in the checked project environment** and are not installed by `setup_models.py`.
@@ -466,10 +432,6 @@ Do not use local mode until both files exist and the hardware check shows adequa
 
 If the cloud is not configured and local mode is not enabled, LAX still has local GUI, voice capture, speech recognition/synthesis, memory, and deterministic approved actions, but it does not gain full LLM reasoning. This is different from a complete offline conversational LLM. To get LLM responses without a cloud, install the optional local model described above.
 
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
-
 ## 10. Use cloud-first hybrid fallback
 
 Hybrid mode uses the cloud when available and permits a local Qwen fallback when the cloud is unavailable. It needs both the cloud configuration and the local files from section 9.
@@ -487,10 +449,6 @@ model_path = "models/llama/qwen2.5-0.5b-instruct-q4_k_m.gguf"
 ```
 
 Set the cloud environment variables as in section 8. The default `start_local_on_boot = false` avoids starting the local fallback at launch when a cloud endpoint is configured but unavailable; the fallback can start lazily when needed. If cloud recovers, LAX can stop the local server after active local requests finish. Hybrid mode can use more laptop RAM than cloud-only mode, so it is not the recommended default for this machine.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## 11. Personalization and configuration
 
@@ -546,10 +504,6 @@ continuous_listening_enabled = false
 
 The ASR name hints are local recognition hints; they do not guarantee spelling accuracy. Review speech transcripts before confirming any consequential action.
 
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
-
 ## 12. Voice, memory, automation, and WhatsApp workflows
 
 ### Starting and stopping voice input
@@ -586,10 +540,6 @@ The action registry and `lax/automation/allowlist.json` define what LAX can atte
 5. For a send request, check the matched contact, message draft, and any attachment. Confirm explicitly only after reviewing them.
 
 WhatsApp selectors and website behavior can change. Treat a timeout or uncertain send as uncertain; do not assume that an automatic retry is safe.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## 13. Desktop GUI and web dashboard
 
@@ -628,10 +578,6 @@ npm run build
 
 `npm run lint` runs the TypeScript compiler with `--noEmit`. `npm run build` creates the Vite production assets. `npm run preview` is Vite's static preview and does not itself start the Express `/api/lax/*` endpoints; use the Express server for the full inspector. The Python CI workflow currently does not build or lint this web component.
 
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
-
 ## 14. Privacy and security
 
 ### Data that stays on the laptop
@@ -656,10 +602,6 @@ When cloud mode is active, the user's typed text or locally transcribed text, al
 * Keep `data/`, `models/`, `lax/config.local.toml`, `.env` files, voiceprints, logs, and browser profiles private. The root `.gitignore` excludes these common runtime assets, but verify `git status` before publishing.
 
 The project is an educational engineering project. These controls reduce risk; they are not a security certification or a guarantee against every failure or attack.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## 15. Tests, benchmarks, and development
 
@@ -714,10 +656,6 @@ An LLM benchmark requires a compatible binary/model or an explicitly configured 
 
 Training should be done only after reviewing the script, required hardware/dependencies, dataset provenance, model license, and the generated artifacts.
 
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
-
 ## 16. Known limitations and release readiness
 
 ### Audit snapshot
@@ -726,9 +664,10 @@ The following checks were performed on the target Windows environment on 2026-12
 
 * Python 3.11.9 virtual environment.
 * Hardware report: 2 physical / 4 logical CPU cores, AVX2 unavailable, 3.92 GiB usable RAM. Free RAM is a moving value; it was about 0.49 GiB at one check.
-* Before publication, `python -m lax.scripts.setup_models --check-only` confirmed the expected default local speech model setup.
+* `python -m lax.scripts.setup_models --check-only`: the three default local speech models (Silero VAD, Whisper Base, Piper) were present and valid.
+* On 2026-12-27, downloaded model files and caches were removed from this workspace. The model directories are now empty; rerun the setup command in section 6 to restore required local speech assets.
 * `python -m unittest discover -s lax/tests -p "test_*.py" -v`: **79 tests passed**.
-* The optional local Qwen GGUF and `llama-server.exe` were not bundled or validated for the published source tree.
+* The optional local Qwen GGUF and `llama-server.exe` were not present, so local LLM inference was not validated.
 * No live end-to-end cloud inference was performed as part of this README audit.
 * The web dependencies were not installed in this environment, so `npm run lint` and `npm run build` were not run.
 
@@ -742,10 +681,6 @@ The following checks were performed on the target Windows environment on 2026-12
 * Memory retrieval is relevance-based; not every spoken fact will be saved or retrieved.
 * Browser interfaces can change, and external sites can fail or rate-limit automation.
 * The React source inspector and real device workflows need validation beyond the Python CI suite.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## 17. What changed from V1 to V2
 
@@ -768,10 +703,6 @@ This comparison uses the public [LAX V1 repository and its documentation](https:
 | Project surfaces | Tkinter desktop app | Tkinter desktop app plus optional React/Vite source/model inspector |
 
 The largest architectural trade-off is deliberate: V1 prioritized offline-first LLM inference; V2 prioritizes stronger cloud reasoning while keeping speech and desktop operations local. Users who do not want cloud LLM inference can select local mode, but must install and validate the extra local LLM files.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
 
 ## 18. What I studied and practiced
 
@@ -813,10 +744,6 @@ LAX is also my learning project. These are the engineering topics I practiced wh
 
 The model manifest is the authoritative place to check exact files, upstream links, revisions, licenses, and size estimates.
 
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
-
 ## 19. Repository guide
 
 ```text
@@ -838,23 +765,158 @@ LAX_AI_V2/
 |-- src/                # React source/model inspector
 |-- server.ts           # Local Express + Vite development/production server
 |-- data/               # Runtime memory, logs, and browser profile (git-ignored)
-|-- models/             # Downloaded speech/LLM assets (git-ignored)
+|-- models/             # Empty model storage folders; only .gitkeep markers are tracked
 |-- requirements*.txt   # Runtime, development, and optional training dependencies
 |-- pyproject.toml      # Python package metadata and Ruff/pytest configuration
 |-- package.json        # Web app scripts and dependencies
 `-- .github/workflows/  # Python CI workflow
 ```
 
-Runtime data is not source code. Do not commit `.venv/`, `node_modules/`, `models/`, `data/`, personal configuration, local databases, voice recordings, or browser sessions.
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=rect&height=5&color=0:0d0221,50:ff2bd6,100:0d0221" width="100%" alt="">
-</div>
+Runtime data is not source code. Do not commit `.venv/`, `node_modules/`, downloaded model files/caches, `data/`, personal configuration, local databases, voice recordings, or browser sessions. The `.gitkeep` files only preserve empty model destination folders.
 
 ## 20. License
 
 The LAX source code is licensed under the [MIT License](LICENSE). Downloaded model weights and third-party packages have their own terms; consult `lax/model_manifest.json` and each upstream project before use or redistribution.
 
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=160&color=0:ff2bd6,55:b5179e,100:0d0221&reversal=true" width="100%" alt="">
-</div>
+## 21. Implementation and reconstruction specification
+
+### Can this README recreate the exact source code?
+
+No. A prose document cannot reproduce the exact implementation, prompts, dependency behavior, or every tested edge case byte-for-byte. The source files and tests remain authoritative. This section records the system contracts and boundaries needed to create a compatible implementation from scratch; use it as an engineering specification, not as a substitute for the source distribution.
+
+### Build order
+
+1. Create the Python package and configuration loader (`lax/core/config.py`), then implement the finite state machine and typed multiprocessing message bus.
+2. Implement local audio capture, VAD, ASR, TTS, and playback as independent services behind the IPC contract below. Keep model loading lazy and the microphone stopped by default.
+3. Implement the Tkinter GUI and the four-process launcher. The GUI owns the window and user controls; the three child workers own audio, speech inference, and conversation/automation.
+4. Implement local SQLite memory and retrieval, then the LLM provider client and conversation context.
+5. Add the allowlisted automation registry, browser policy, WhatsApp staging/confirmation, and audit log. Treat every model and browser result as untrusted input.
+6. Add model setup, cloud gateway deployment, evaluation scripts, and tests. Do not bundle downloaded model weights.
+7. Build the optional React source inspector separately; it is not required to run the desktop application.
+
+### Rebuild environment and dependencies
+
+The Python package requires 64-bit Python `>=3.11,<3.13`. The tested runtime is Python 3.11. The pinned runtime dependencies are `requests==2.32.3`, `psutil==6.1.1`, `sherpa-onnx==1.12.26`, `onnxruntime==1.20.1`, `faster-whisper==1.1.1`, `sounddevice==0.5.1`, `numpy==1.26.4`, `scipy==1.14.1`, `Pillow==11.1.0`, and `playwright==1.49.1`. Windows-only dependencies are `pycaw==20240210`, `comtypes==1.4.8`, and `PyAutoGUI==0.9.54`. The development set adds `ruff==0.9.6` and `pytest==8.3.4`; optional training adds `scikit-learn>=1.5.0`. `tomllib`, `sqlite3`, `tkinter`, `multiprocessing`, and other standard-library modules do not need separate packages.
+
+The web inspector is a separate Node project described by `package.json`: React/React DOM 19, Vite 8, TypeScript 7, Tailwind CSS 4, Express 4, and the listed UI/runtime packages. `npm run lint` executes `tsc --noEmit`; `npm run build` runs Vite. Node packages are not required by the Python desktop app.
+
+### Source module responsibilities
+
+| Package/file | Required responsibility |
+|---|---|
+| `lax/main.py` | Create queues, start/stop worker processes, route events, own turn IDs, coordinate the Tkinter main loop, and clean up child processes on shutdown. |
+| `lax/core/config.py` | Parse the base TOML, recursively merge the ignored local override, resolve relative paths against the project root, resolve personalization placeholders, and report memory health. |
+| `lax/core/ipc.py` | Define event names, the `IpcMessage` envelope, bounded queues, nonblocking queue helpers, queue draining, and state broadcasts. |
+| `lax/core/state_machine.py` | Enforce legal `IDLE`, `PAUSED`, `LISTENING`, `THINKING`, `SPEAKING`, and `INTERRUPTED` transitions and notify observers. |
+| `lax/core/logging.py` | Configure process-specific rotating logs under `data/logs/`; keep personal/runtime logs out of source control. |
+| `lax/audio/capture.py` | Capture microphone PCM only after explicit start; normalize channels/rate, monitor device failure, and support pause/resume/stop. |
+| `lax/audio/vad.py`, `continuous.py` | Segment speech, retain pre-roll, enforce silence/utterance limits, and coordinate echo guard and listening state. |
+| `lax/audio/asr.py` | Lazy-load the configured local recognizer, emit partial/final text, and recover from per-utterance inference errors. |
+| `lax/audio/tts.py`, `playback.py` | Synthesize text locally, stream sentence audio, normalize sample rates, report playback state, and clear interrupted turns. |
+| `lax/audio/barge_in.py`, `speaker.py` | Gate optional headphone barge-in and optional local speaker verification; neither is required for ordinary conversation. |
+| `lax/brain/llm_client.py` | Implement cloud/local/hybrid provider state, authenticated HTTP/SSE, request-isolated cancellation, structured JSON output, health checks, and local server lifecycle. |
+| `lax/brain/context.py`, `persona.py`, `emotion.py`, `agent.py` | Assemble bounded conversation context, choose persona, estimate conversational affect, plan bounded tool steps, and stream response sentences. |
+| `lax/brain/prompts/` | Store the base system prompt, examples, and response templates separately from code. |
+| `lax/memory/schema.sql`, `db.py` | Create and operate the SQLite memory/chat tables and FTS5 synchronization triggers described below. |
+| `lax/memory/retrieval.py`, `consolidation.py` | Rank FTS5/optional embedding results, bound injected memories, consolidate idle chat, and apply forget/correction requests. |
+| `lax/automation/allowlist.json`, `registry.py` | Define the allowed app/site/folder/tool surface, parse intents, validate proposals, stage risky actions, and require explicit confirmation. |
+| `lax/automation/tools/` | Implement individual bounded OS/file/browser operations; enforce workspace confinement and host policy in the tool layer, not just prompts. |
+| `lax/automation/browser_policy.py`, `browser_manager.py` | Validate navigation/redirects, redact sensitive data, and manage a dedicated visible local browser profile. |
+| `lax/automation/whatsapp.py`, `whatsapp_state.py`, `tools/whatsapp_tools.py` | Search/disambiguate contacts, prepare drafts/attachments, bind confirmations to exact message details, journal sends, and prevent unsafe retries. |
+| `lax/gui/app.py`, `avatar.py` | Provide Tkinter chat, listening and confirmation controls, status, memory editor, captions, and avatar rendering without blocking inference. |
+| `lax/scripts/setup_models.py`, `model_manifest.json` | Validate and fetch only explicitly selected model assets into manifest paths using HTTPS and safe extraction. |
+| `lax/scripts/cloud_server_setup.py` | Start an OpenAI-compatible local `llama-server` behind the authenticated LAX gateway; require TLS for remote access. |
+| `lax/scripts/benchmark.py`, `evaluation/benchmark_dataset.json` | Separate live measurements from estimates/mocks and evaluate provider, voice, resource, and planning behavior. |
+| `lax/tests/` | Exercise process/state transitions, model validation, memory persistence, provider selection, confirmation security, and mocked browser/WhatsApp behavior. |
+| `src/`, `server.ts`, `vite.config.ts` | Optional local React inspector only. It serves an allowlisted source-file view and model manifest; it is not the desktop UI or LLM gateway. |
+
+### IPC and state-machine contract
+
+Every queue item has this shape:
+
+```text
+IpcMessage:
+  event: EventType              # string-valued enum
+  source: str                   # producing worker name
+  payload: dict[str, Any]       # event-specific data
+  timestamp: float              # Unix time when constructed
+```
+
+Audio payloads must be self-describing: `pcm_bytes`, integer `sample_rate`, integer `channels`, integer `turn_id`, and `audio_format` (default `float32_le`). Do not assume every device or TTS engine uses the same sample rate. Queues are bounded; when a queue is full, `safe_put` discards the oldest item before retrying, so payloads must not be the sole durable record of an action.
+
+The event enum is the protocol vocabulary: `STATE_CHANGE`, `LISTENING_CONTROL`, `MIC_STATUS`, `SPEAKER_VERIFIED`, `SPEAKER_REJECTED`, `VAD_SPEECH_START`, `VAD_SPEECH_END`, `MIC_LEVEL`, `AUDIO_SPEECH_FRAME`, `AUDIO_UTTERANCE_READY`, `ASR_PARTIAL_TEXT`, `ASR_FINAL_TEXT`, `USER_TEXT_INPUT`, `LLM_TOKEN_CHUNK`, `LLM_SENTENCE_READY`, `LLM_RESPONSE_DONE`, `LLM_CANCEL`, `LLM_CONNECTION_STATUS`, `TTS_SYNTHESIZE`, `TTS_AUDIO_CHUNK`, `TTS_STOP_CLEAR`, `PLAYBACK_STARTED`, `SENTENCE_PLAYED`, `PLAYBACK_FINISHED`, `PLAYBACK_LOUDNESS`, `BARGE_IN_TRIGGERED`, `AVATAR_EXPRESSION`, `MEMORY_COMMAND`, `MEMORY_UPDATED`, `AUTOMATION_CONFIRM_REQUEST`, `AUTOMATION_CONFIRM_RESPONSE`, `AUTOMATION_CONFIRM_CLEAR`, `WHATSAPP_LOCAL_ATTACHMENT`, `AGENT_PROGRESS`, `AGENT_EMERGENCY_STOP`, `SETTINGS_UPDATED`, `RAM_WARNING`, and `SHUTDOWN`.
+
+`StateMachine` begins in `IDLE`. Normal voice flow is `IDLE/PAUSED -> LISTENING -> THINKING -> SPEAKING -> LISTENING`; pause, stop, cancellation, or barge-in may lead to `PAUSED`, `IDLE`, or `INTERRUPTED`. Reject illegal transitions explicitly; shutdown must stop capture, close playback, cancel active HTTP streams, and join/terminate workers cleanly.
+
+### Configuration reference
+
+`LaxConfig` loads `lax/config.toml`, then recursively overlays `lax/config.local.toml`. Relative paths resolve from the project root. The following public defaults are part of the runtime contract:
+
+| Section | Important keys and defaults |
+|---|---|
+| `[app]` | `log_dir=data/logs`; log rotation `5242880` bytes, `3` backups; process RSS warning/limit `1280/1480 MB`; free-RAM warning/critical `350/200 MB`; idle polling `50 ms`; listening/speaking watchdogs `20/35 s`. |
+| `[personalization]` | Public name/greeting/terms are placeholders; resolve to a neutral user/friend fallback until overridden locally. |
+| `[llm]` | `provider_mode=cloud`; `enable_local_fallback=false`; local server loopback `127.0.0.1:8080`; context `1536`; `2` threads; request timeout `45 s`; max response `160` tokens. |
+| `[cloud_llm]` | Endpoint/key variable names `LAX_CLOUD_ENDPOINT` / `LAX_CLOUD_API_KEY`; remote HTTPS required; TLS verification enabled; connect/read timeouts `4/35 s`; `2` retries; context `4096`; max response `320` tokens. |
+| `[agent]` | Enabled; at most `5` steps; per-step timeout `20 s`; one retry per step; local fallback planning disabled. |
+| `[audio]` | `16000 Hz`, mono, `30 ms` frames; no auto-listen; `half_duplex` echo guard, `350 ms` TTS cooldown; barge-in/headphone mode off; resampling/stereo-to-mono enabled; bounded frame queue `250`. |
+| `[vad]` | Silero path `models/sherpa/silero_vad.onnx`; threshold `0.50`; silence/speech minima `0.70/0.12 s`; `320 ms` pre-roll; max utterance `25 s`; window `512`. |
+| `[speaker]` | Disabled; optional WeSpeaker model under `models/sherpa/`; cosine threshold `0.60`; `5..10` enrollment phrases. |
+| `[asr]` | `whisper_base_en_int8`; lazy load; default Whisper directory `models/asr/faster-whisper-base.en`; `2` threads; beam `3`; chunk `160 ms`; local phrase/name hints. |
+| `[tts]` | `piper_amy_int8`; lazy load; `2` threads; Piper path `models/piper/en_US-amy-medium.onnx`; `22050 Hz`; optional Supertonic path under `models/tts/`. |
+| `[persona]` | Default `personal_companion`; prompts under `lax/brain/prompts`; neutral pronouns; AI disclosure enabled; `3` sticky serious turns. |
+| `[emotion]` | Optional classifiers under `models/emotion/`; speech/text weights `0.45/0.55`; dominant threshold `0.42`. |
+| `[memory]` | Database `data/memory/lax_memory.sqlite3`; optional MiniLM under `models/memory/`; `8` short-term turns; `4` injected memories; consolidation after `180 s` idle and at least `6` rows. |
+| `[automation]` | Enabled; allowlist `lax/automation/allowlist.json`; confirmation for risky actions; sensitive/WhatsApp sends require verified voice or trusted local GUI confirmation; file search max `2500`, read max `32768` bytes. |
+| `[browser]` | Visible Edge; profile `data/browser_profile/edge_lax`; startup/action/navigation timeouts `25/12/30 s`; low-memory args enabled. |
+| `[whatsapp]` | Enabled; web URL `https://web.whatsapp.com/`; confirmation/login/verification timeouts `45/120/10 s`; duplicate cooldown `120 s`; max message `2000` characters; max attachment `32 MB`. |
+| `[gui]` | Window `980x680`, `24 FPS`; assets `lax/gui/assets`; animation timing is configurable. |
+
+The TOML file also contains secondary thresholds, model filenames, model-generation parameters, and phrase hints. A compatible implementation must preserve the defaults in that file or document any intentional change. Never move real credentials, names, contact aliases, name hints, browser profiles, or voiceprints into public configuration.
+
+### Persistent data contract
+
+SQLite is created at the configured `memory.db_path`; use WAL mode, `synchronous=NORMAL`, and foreign keys. `memories` has:
+
+| Column | Meaning |
+|---|---|
+| `id INTEGER PRIMARY KEY AUTOINCREMENT` | Stable memory identifier |
+| `category TEXT NOT NULL DEFAULT 'general'` | Memory category |
+| `content TEXT NOT NULL` | Stored fact/preference |
+| `importance REAL NOT NULL DEFAULT 0.5` | Ranking weight |
+| `embedding_blob BLOB` | Optional serialized embedding |
+| `created_at REAL NOT NULL`, `last_accessed_at REAL NOT NULL` | Unix timestamps |
+| `access_count INTEGER NOT NULL DEFAULT 0` | Retrieval-use count |
+| `is_deleted INTEGER NOT NULL DEFAULT 0` | Deletion/status flag |
+
+`memories_fts` is an FTS5 external-content index over `memories.content` and `category`, keyed by `memories.id`; insert/update/delete triggers keep it synchronized. `chat_history` contains `id`, `role`, `message`, `emotion` (default `neutral`), `consolidated` (default `0`), and Unix `created_at`. Forget/correction behavior must also remove matching chat-history text so deleted facts are not immediately re-consolidated.
+
+### LLM and gateway protocol
+
+The cloud client reads the configured endpoint and Bearer key from environment variables. It performs `GET /health` and sends OpenAI-compatible `POST /v1/chat/completions`; streamed responses are Server-Sent Events. Use verified HTTPS for non-loopback endpoints, reject missing/invalid credentials explicitly, and stop retrying immediately on HTTP 401/403. Cancellation is per request: close that request's active response/socket without cancelling unrelated turns.
+
+Structured tool output has the form `{"tool": string, "args": object}` with no extra top-level fields. A plan has `goal_summary`, `requires_tools`, and `steps`; each step has `tool`, `args`, and optional `reason`; a plan may also include `direct_response`. Validate schema, step count, tool name, arguments, allowlist, and confirmation policy locally before any action. Model output alone never authorizes an operation.
+
+The server-side gateway must expose the health endpoint and compatible chat-completions endpoint, require `Authorization: Bearer <token>`, use constant-time token comparison, bind its internal llama.cpp server to loopback, and require TLS at the public boundary. The model process and gateway are separate from the Windows desktop application.
+
+### Automation and web-inspector boundary
+
+Automation proposals are parsed by deterministic rules first; structured LLM planning is a fallback, not an authorization mechanism. The implementation must reject negative/hypothetical instructions, unknown tools, malformed arguments, disallowed apps/sites, path traversal, protected files, unsafe redirects, and expired or altered confirmations. WhatsApp send confirmation is bound to the selected recipient, phone (when present), message, and attachment; an ambiguous contact must be resolved before a separate send confirmation.
+
+The optional Express inspector exposes:
+
+* `GET /api/lax/files` — reads only the server's fixed `LAX_FILES` allowlist and blocks secrets, local configuration, keys, voiceprints, journals, and browser profiles.
+* `GET /api/lax/manifest` — returns the model manifest plus disk-presence and default-runtime status for each model.
+
+It binds to `127.0.0.1:3000` by default. It enforces same-origin/loopback checks and optionally checks `LAX_INSPECTOR_TOKEN`; do not expose it to a public interface. The Vite static preview alone does not provide these Express API routes.
+
+### Minimum acceptance tests for a compatible rebuild
+
+1. Parse baseline and local TOML; prove nested overrides do not mutate the base and placeholder names resolve neutrally.
+2. Reject illegal state transitions, and verify microphone capture remains stopped until explicit start.
+3. Verify bounded queues, self-describing PCM payloads, interruption queue draining, sentence-to-turn accounting, and clean worker shutdown.
+4. Mock local/cloud providers: verify cloud-only never starts local llama.cpp, hybrid starts fallback only when allowed, TLS/credentials are enforced, SSE sentences stream, and cancellation is request-isolated.
+5. Create a temporary SQLite database; verify FTS insert/update/delete, duplicate memory upsert, retrieval metadata, consolidation, and forget/correction purging chat history.
+6. Test policy failures before side effects: unknown tools, negated/hypothetical commands, path traversal, unsafe URL/redirects, missing confirmation, tampered/expired WhatsApp confirmation, and duplicate-send protection.
+7. Mock browser, WhatsApp, microphone, ASR, and TTS dependencies; do not use real contacts or send live messages in automated tests.
+8. Run the Python unittest and Ruff commands in section 15; separately build/type-check the optional web component when Node dependencies are installed.

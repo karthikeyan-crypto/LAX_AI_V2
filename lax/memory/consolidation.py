@@ -11,7 +11,16 @@ from lax.memory.db import MemoryDatabase
 from lax.memory.retrieval import MemoryRetriever
 
 DIRECT_FACT_PATTERNS: tuple[tuple[str, float, re.Pattern[str]], ...] = (
-    ("nickname", 0.96, re.compile(r"\b(?:please\s+)?(?:call\s+me|address\s+me\s+as|my\s+nickname\s+is)\s+([a-zA-Z0-9 _\-]{2,40})", re.I)),
+    (
+        "nickname",
+        0.96,
+        re.compile(
+            r"\b(?:please\s+)?(?:call\s+me|address\s+me\s+as|my\s+nickname\s+is)\s+"
+            r"([A-Za-z][A-Za-z0-9'-]*(?:\s+[A-Za-z][A-Za-z0-9'-]*){0,2}?)"
+            r"(?=\s+(?:when|while|because|if|whenever|since|so|during|from|starting|going|for|in)\b|[,.!?;:]|$)",
+            re.I,
+        ),
+    ),
     (
         "important_date",
         0.95,

@@ -179,6 +179,7 @@ class _FakeWhatsAppPage:
         self.search_box_tab3: bool = True
         self.search_box_labelled: bool = True
         self.search_button_present: bool = False
+        self.case_sensitive_search: bool = False
         self.composer_present: bool = True
         self.clicked_contacts: list[str] = []
         self.search_queries: list[str] = []
@@ -204,6 +205,7 @@ class _FakeWhatsAppPage:
         self.attach_btn_el = _FakeElement()
         self.document_btn_el = _FakeElement()
         self.file_input_el = _FakeElement(on_file=self._on_file_selected)
+        self.file_input_elements = [self.file_input_el]
 
     def _on_search_fill(self, val: str) -> None:
         self.search_queries.append(val)
@@ -278,7 +280,7 @@ class _FakeWhatsAppPage:
 
     def locator(self, selector: str) -> _FakeLocator:
         if "input[type=\"file\"]" in selector:
-            return _FakeLocator([self.file_input_el])
+            return _FakeLocator(self.file_input_elements)
         if "Attach" in selector or "clip" in selector:
             return _FakeLocator([self.attach_btn_el])
         if "Document" in selector or "attach-document" in selector:
@@ -363,7 +365,11 @@ class _FakeWhatsAppPage:
         # Contact rows inside search results
         if '#pane-side [role="listitem"]' in selector or '#pane-side [role="row"]' in selector:
             rows: list[_FakeElement] = []
-            for c in self.contacts:
+            contacts = self.contacts
+            if self.case_sensitive_search:
+                query = self.search_el._text
+                contacts = [c for c in contacts if query in c["display_name"]]
+            for c in contacts:
                 title_span = _FakeElement(
                     text=c["display_name"],
                     title=c["display_name"],
@@ -700,6 +706,19 @@ class TestWhatsAppAndEdgeAutomation(unittest.TestCase):
         self.assertFalse(missing.ok)
         self.assertEqual(missing.status, "NOT_FOUND")
 
+    def test_contact_search_and_message_preparation_ignore_case_sensitive_ui_search(self) -> None:
+        self.page.contacts = [{"display_name": "Karthick College", "subtitle": ""}]
+        self.page.case_sensitive_search = True
+
+        found = self.automator.search_contacts("karthick")
+        self.assertTrue(found.ok)
+        self.assertEqual(found.data["contact"]["display_name"], "Karthick College")
+
+        prepared = self.automator.prepare_message("karthick college", "Hello")
+        self.assertTrue(prepared.ok)
+        self.assertEqual(prepared.data["recipient"], "Karthick College")
+        self.assertEqual(self.page.composer_el._text, "Hello")
+
     def test_05b_read_recent_messages_for_explicit_chat_locally(self) -> None:
         self.page.contacts = [{"display_name": "Arun Kumar", "subtitle": "online"}]
         self.page.messages = [
@@ -724,6 +743,66 @@ class TestWhatsAppAndEdgeAutomation(unittest.TestCase):
         self.assertEqual(
             intent,
             {"intent": "read_recent_messages", "recipient": "Arun", "limit": 3},
+        )
+
+    def test_whatsapp_message_intent_keeps_full_contact_and_parses_as_body(self) -> None:
+        props = self.registry.match_multi_step_rules("message karthick college")
+        self.assertEqual(len(props), 1)
+        self.assertEqual(props[0].tool_name, "whatsapp_search_contact")
+        self.assertEqual(props[0].args["contact"], "karthick college")
+        self.assertEqual(
+            extract_whatsapp_intent("message karthick college"),
+            {
+                "intent": "find_then_ask_message",
+                "recipient": "karthick college",
+                "phone": "",
+                "message": "",
+            },
+        )
+        self.assertEqual(
+            extract_whatsapp_intent("message karthick college in whatsapp"),
+            {
+                "intent": "find_then_ask_message",
+                "recipient": "karthick college",
+                "phone": "",
+                "message": "",
+            },
+        )
+        self.assertEqual(
+            extract_whatsapp_intent("message karthick College in whatsapp as hi"),
+            {
+                "intent": "send_message",
+                "recipient": "karthick College",
+                "phone": "",
+                "message": "hi",
+            },
+        )
+        self.assertEqual(
+            extract_whatsapp_intent("message karthick College as what are you doing?"),
+            {
+                "intent": "send_message",
+                "recipient": "karthick College",
+                "phone": "",
+                "message": "what are you doing?",
+            },
+        )
+
+    def test_whatsapp_header_ignores_contact_info_control_label(self) -> None:
+        class HeaderPage:
+            def locator(self, selector: str) -> _FakeLocator:
+                if selector == 'header span[dir="auto"][title]':
+                    return _FakeLocator(
+                        [_FakeElement(title="Click here for contact info")]
+                    )
+                if selector == "header span[title]":
+                    return _FakeLocator(
+                        [_FakeElement(text="Karthick College", title="Karthick College")]
+                    )
+                return _FakeLocator([])
+
+        self.assertEqual(
+            self.automator._read_header_name_impl(HeaderPage()),
+            "Karthick College",
         )
 
     # 6. Duplicate contact handling & voice disambiguation
@@ -766,13 +845,20 @@ class TestWhatsAppAndEdgeAutomation(unittest.TestCase):
         self.assertTrue(self.registry.has_pending_confirmation)
         self.assertIn("Arun Patel", msg_ord)
 
-        # Unverified speaker during disambiguation cancels safely
+        # Contact selection is not a send approval; the final send confirmation remains speaker-gated.
         self.registry.cancel_pending()
         self.registry.stage_or_execute(prop, speaker_verified=True)
         ok_unv, _ = self.registry.handle_confirmation_reply("Arun Kumar", speaker_verified=False)
         self.assertFalse(ok_unv)
-        self.assertFalse(self.registry.has_pending_interaction)
+        self.assertTrue(self.registry.has_pending_confirmation)
+        ok_send_unverified, msg_unverified = self.registry.handle_confirmation_reply(
+            "yes confirm", speaker_verified=False
+        )
+        self.assertFalse(ok_send_unverified)
+        self.assertIn("unverified voice", msg_unverified.lower())
+        self.assertTrue(self.registry.has_pending_confirmation)
         self.assertEqual(self.page.outgoing_messages, [])
+        self.registry.cancel_pending()
 
     # 7. Recipient header verification
     def test_07_recipient_header_mismatch_blocks_draft_and_send(self) -> None:
@@ -841,6 +927,30 @@ class TestWhatsAppAndEdgeAutomation(unittest.TestCase):
         self.assertTrue(ok_find)
         self.assertIn("what message would you like me to send", msg_find.lower())
         self.assertTrue(self.registry.has_pending_whatsapp_flow)
+
+        # A natural follow-up such as "send him hi" must stage only "hi" as the draft.
+        self.page.contacts = [{"display_name": "Arun Kumar", "subtitle": ""}]
+        find_prop = self.registry.match_multi_step_rules("message Arun Kumar in WhatsApp")[0]
+        ok_find, _ = self.registry.stage_or_execute(find_prop, speaker_verified=True)
+        self.assertTrue(ok_find)
+        ok_followup, _ = self.registry.handle_confirmation_reply("send him hi", speaker_verified=True)
+        self.assertFalse(ok_followup)
+        self.assertTrue(self.registry.has_pending_confirmation)
+        self.assertEqual(self.page.composer_el._text, "hi")
+        self.assertEqual(self.page.outgoing_messages, [])
+        self.registry.cancel_pending()
+
+        find_prop = self.registry.match_multi_step_rules("message Arun Kumar in WhatsApp")[0]
+        ok_find, _ = self.registry.stage_or_execute(find_prop, speaker_verified=True)
+        self.assertTrue(ok_find)
+        ok_followup, _ = self.registry.handle_confirmation_reply(
+            "message Arun Kumar as what are you doing?", speaker_verified=True
+        )
+        self.assertFalse(ok_followup)
+        self.assertTrue(self.registry.has_pending_confirmation)
+        self.assertEqual(self.page.composer_el._text, "what are you doing?")
+        self.assertEqual(self.page.outgoing_messages, [])
+        self.registry.cancel_pending()
 
         # Bare "Send a WhatsApp message" enters WAITING_FOR_RECIPIENT -> WAITING_FOR_MESSAGE -> READY_TO_SEND
         self.registry.cancel_pending()
@@ -944,6 +1054,30 @@ class TestWhatsAppAndEdgeAutomation(unittest.TestCase):
         self.assertEqual(changed.status, "ATTACHMENT_CHANGED")
         self.assertEqual(self.page.outgoing_media_count, 1)
 
+    def test_whatsapp_document_upload_uses_document_input_not_media_input(self) -> None:
+        selected: list[str] = []
+        image_input = _FakeElement(
+            on_file=lambda value: selected.append(f"image:{value}"),
+            attributes={"accept": "image/*,video/*"},
+        )
+        document_input = _FakeElement(
+            on_file=lambda value: selected.append(f"document:{value}"),
+            attributes={"accept": "application/pdf"},
+        )
+        self.page.file_input_elements = [image_input, document_input]
+        file_path = Path(self.temp_dir.name) / "report.pdf"
+
+        self.assertTrue(self.automator._attach_file_impl(self.page, file_path))
+        self.assertEqual(selected, [f"document:{file_path}"])
+
+        selected.clear()
+        untyped_document_input = _FakeElement(
+            on_file=lambda value: selected.append(f"document:{value}")
+        )
+        self.page.file_input_elements = [image_input, untyped_document_input]
+        self.assertTrue(self.automator._attach_file_impl(self.page, file_path))
+        self.assertEqual(selected, [f"document:{file_path}"])
+
     def test_local_attachment_is_not_planner_or_audit_data(self) -> None:
         self.page.contacts = [{"display_name": "Arun Kumar", "subtitle": ""}]
         missing_path = Path(self.temp_dir.name) / "private-name-not-found.pdf"
@@ -978,7 +1112,14 @@ class TestWhatsAppAndEdgeAutomation(unittest.TestCase):
         audit_text = (Path(self.temp_dir.name) / "audit.jsonl").read_text(encoding="utf-8")
         self.assertNotIn(str(attachment_path), audit_text)
         self.assertNotIn("private caption", audit_text)
-        self.registry.cancel_pending()
+        sent = self.registry.handle_confirmation_reply(
+            "yes confirm",
+            speaker_verified=False,
+            input_source="gui_confirm_bar",
+        )
+        self.assertIsNotNone(sent)
+        self.assertTrue(sent[0])
+        self.assertEqual(self.page.outgoing_media_count, 1)
 
     # 9. Confirmation, cancellation, negative instruction, unverified speaker & timeout
     def test_09_confirmation_cancellation_negative_and_timeout(self) -> None:

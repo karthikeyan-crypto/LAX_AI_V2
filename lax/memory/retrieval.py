@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -106,6 +107,13 @@ class OptionalOnnxEmbedder:
 class MemoryRetriever:
     """Retrieves the top 3 to 5 most relevant memories combining FTS5, time decay, and optional ONNX embeddings."""
 
+    _preferred_name_pattern = re.compile(
+        r"(?:preferred\s+(?:nick)?name\s+is|call\s+me|address\s+me\s+as|nickname\s+is)\s+"
+        r"([A-Za-z][A-Za-z0-9'-]*(?:\s+[A-Za-z][A-Za-z0-9'-]*){0,2}?)"
+        r"(?=\s+(?:when|while|because|if|whenever|since|so|during|from|starting|going|for|in)\b|[,.!?;:]|$)",
+        re.I,
+    )
+
     def __init__(self, config: LaxConfig, db: MemoryDatabase) -> None:
         self.config = config
         self.db = db
@@ -128,6 +136,14 @@ class MemoryRetriever:
     def retrieve_relevant(self, query_text: str) -> list[str]:
         """Return 3 to 5 relevant memory strings scored by FTS5 match, importance decay, cosine similarity, and core owner facts."""
         candidates: list[MemoryRecord] = self.db.search_fts(query_text, limit=16)
+        preferred_name_record = self.db.fetch_preferred_name_memory()
+        preferred_name: str | None = None
+        if preferred_name_record is not None:
+            match = self._preferred_name_pattern.search(preferred_name_record.content)
+            if match:
+                preferred_name = match.group(1).strip()
+                candidates = [preferred_name_record, *[c for c in candidates if c.id != preferred_name_record.id]]
+
         lower_q = query_text.lower()
         is_personal_recall = any(
             kw in lower_q
@@ -156,6 +172,9 @@ class MemoryRetriever:
         if not candidates:
             return []
 
+        if preferred_name_record is not None and preferred_name is None:
+            preferred_name_record = None
+
         now = time.time()
         query_vec = self.embedder.encode(query_text)
 
@@ -177,5 +196,14 @@ class MemoryRetriever:
 
         scored.sort(key=lambda item: item[0], reverse=True)
         selected = [rec for _, rec in scored[: self.max_injected]]
+        if preferred_name_record is not None and preferred_name is not None:
+            selected = [preferred_name_record, *[r for r in selected if r.id != preferred_name_record.id]][
+                : self.max_injected
+            ]
         self.db.mark_accessed([r.id for r in selected])
-        return [f"[{r.category}] {r.content}" for r in selected]
+        memories = [
+            f"[preferred_name] {preferred_name}" if preferred_name_record is not None and r.id == preferred_name_record.id
+            else f"[{r.category}] {r.content}"
+            for r in selected
+        ]
+        return memories

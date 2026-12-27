@@ -690,8 +690,22 @@ class PersonaEngine:
         if task_state_summary:
             parts.append(f"Operational State: {task_state_summary}")
 
-        if injected_memories:
-            mem_joined = "; ".join(injected_memories)
+        preferred_name_memory = next(
+            (memory for memory in injected_memories if memory.startswith("[preferred_name] ")),
+            None,
+        )
+        if preferred_name_memory:
+            preferred_name = preferred_name_memory.removeprefix("[preferred_name] ").strip()
+            if preferred_name:
+                parts.append(
+                    f"Address the user as {preferred_name}, their saved preferred name; do not address them as 'user'."
+                )
+
+        other_memories = [
+            memory for memory in injected_memories if not memory.startswith("[preferred_name] ")
+        ]
+        if other_memories:
+            mem_joined = "; ".join(other_memories)
             parts.append(f"Relevant User Memories: {mem_joined}")
 
         anti_repeat_notes: list[str] = []

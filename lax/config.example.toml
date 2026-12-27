@@ -40,8 +40,8 @@ require_confirmation_for_risky = true
 
 [persona]
 profile = "personal_companion"  # "personal_companion" or "professional_assistant"
-owner_pronouns = "he/him"
-owner_profile_summary = "Studies AI and Data Science and builds software systems"
+owner_pronouns = "they/them"
+owner_profile_summary = "Builds software and AI systems"
 default_mood = "playful"
 mild_possessiveness = false
 affectionate_tone = true

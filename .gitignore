@@ -6,20 +6,17 @@ coverage/
 *.log
 .env*
 !.env.example
-.vscode/
 config.local.toml
 lax/config.local.toml
 models/sherpa/keywords.txt
 models/sherpa/keywords_raw.txt
 browser_profile/
 data/
-models/
-!models/
+models/**/*
 !models/**/
 !models/**/.gitkeep
 __pycache__/
 *.py[cod]
-*.egg-info/
 .venv/
 venv/
 *.sqlite3
@@ -30,3 +27,5 @@ venv/
 *.pkl
 *.wav
 *.pcm
+*.egg-info/
+.vscode/mcp.json

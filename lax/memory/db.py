@@ -254,6 +254,44 @@ class MemoryDatabase:
             for r in rows
         ]
 
+    def fetch_preferred_name_memory(self) -> MemoryRecord | None:
+        """Fetch the saved preferred name, including explicit name instructions added through the memory editor."""
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT id, category, content, importance, created_at, last_accessed_at, access_count, embedding_blob
+                FROM memories
+                WHERE is_deleted = 0 AND (
+                    category = 'nickname'
+                    OR (
+                        category = 'manual'
+                        AND (
+                            LOWER(content) LIKE '%call me%'
+                            OR LOWER(content) LIKE '%address me as%'
+                            OR LOWER(content) LIKE '%preferred name%'
+                            OR LOWER(content) LIKE '%preferred nickname%'
+                            OR LOWER(content) LIKE '%nickname is%'
+                        )
+                    )
+                )
+                ORDER BY CASE WHEN category = 'nickname' THEN 0 ELSE 1 END,
+                         importance DESC, last_accessed_at DESC
+                LIMIT 1
+                """
+            ).fetchone()
+        if row is None:
+            return None
+        return MemoryRecord(
+            id=int(row["id"]),
+            category=str(row["category"]),
+            content=str(row["content"]),
+            importance=float(row["importance"]),
+            created_at=float(row["created_at"]),
+            last_accessed_at=float(row["last_accessed_at"]),
+            access_count=int(row["access_count"]),
+            embedding_blob=row["embedding_blob"],
+        )
+
     def forget_matching_or_recent(self, query_topic: str = "") -> int:
         """Handle 'forget that' or 'forget about <topic>' voice commands and delete matching chat_history rows."""
         cleaned = query_topic.strip()

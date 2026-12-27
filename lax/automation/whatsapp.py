@@ -369,12 +369,64 @@ class WhatsAppAutomator:
         try:
             attach_button.click(timeout=int(self.action_timeout_s * 1000))
             document_button = self._first_visible(page, self._DOCUMENT_BUTTON_SELECTORS)
-            if document_button is not None:
-                document_button.click(timeout=int(self.action_timeout_s * 1000))
-            file_inputs = page.locator('input[type="file"]')
-            if int(file_inputs.count()) == 0:
+            if document_button is None:
                 return False
-            file_inputs.first.set_input_files(str(path), timeout=int(self.action_timeout_s * 1000))
+            document_button.click(timeout=int(self.action_timeout_s * 1000))
+
+            file_inputs = page.locator('input[type="file"]')
+            input_count = int(file_inputs.count())
+            if input_count == 0:
+                return False
+
+            document_inputs: list[Any] = []
+            untyped_inputs: list[Any] = []
+            media_only_inputs: list[Any] = []
+            media_extensions = {
+                ".3g2", ".3gp", ".aac", ".avi", ".gif", ".jpeg", ".jpg", ".m4a", ".m4v",
+                ".mov", ".mp3", ".mp4", ".mpeg", ".mpg", ".ogg", ".png", ".wav", ".webm",
+                ".webp",
+            }
+            for idx in range(input_count):
+                file_input = file_inputs.nth(idx)
+                try:
+                    accept = str(file_input.get_attribute("accept") or "").strip().lower()
+                except Exception:
+                    accept = ""
+                if not accept:
+                    untyped_inputs.append(file_input)
+                    continue
+
+                accepted_types = [item.strip() for item in accept.split(",") if item.strip()]
+                is_document_input = any(
+                    item in ("*", "*/*", "application/*", "text/*")
+                    or item.startswith(("application/", "text/"))
+                    or (item.startswith(".") and item not in media_extensions)
+                    for item in accepted_types
+                )
+                if is_document_input:
+                    document_inputs.append(file_input)
+                elif all(
+                    item.startswith(("image/", "video/", "audio/")) or item in media_extensions
+                    for item in accepted_types
+                ):
+                    media_only_inputs.append(file_input)
+
+            if (
+                not document_inputs
+                and len(untyped_inputs) == 1
+                and len(untyped_inputs) + len(media_only_inputs) == input_count
+            ):
+                document_inputs = untyped_inputs
+
+            if len(document_inputs) != 1:
+                self.logger.warning(
+                    "WhatsApp document upload stopped because the document file input was not uniquely identifiable."
+                )
+                return False
+            document_inputs[0].set_input_files(
+                str(path),
+                timeout=int(self.action_timeout_s * 1000),
+            )
             return True
         except Exception:
             self.logger.warning("WhatsApp attachment selection failed before upload.")
@@ -481,14 +533,25 @@ class WhatsAppAutomator:
                         title_attr = str(el.get_attribute("title") or "").strip()
                     except Exception:
                         pass
-                    if title_attr and title_attr.lower() not in ("menu", "search", "chats", "status"):
-                        return title_attr
                     try:
                         txt = str(el.inner_text() or "").strip()
                     except Exception:
                         txt = ""
-                    if txt and len(txt) <= 80 and txt.lower() not in ("menu", "search", "chats", "status"):
-                        return txt.splitlines()[0].strip()
+                    for candidate in (txt, title_attr):
+                        if not candidate or len(candidate) > 80:
+                            continue
+                        candidate = candidate.splitlines()[0].strip()
+                        normalized = normalize_text(candidate)
+                        if normalized in {
+                            "menu",
+                            "search",
+                            "chats",
+                            "status",
+                            "contact info",
+                            "click here for contact info",
+                        } or normalized.startswith("click here for "):
+                            continue
+                        return candidate
             except Exception:
                 continue
         return ""
@@ -615,6 +678,41 @@ class WhatsAppAutomator:
             el.fill(text)
         except Exception:
             el.type(text, delay=10)
+
+    def _search_contact_rows_impl(
+        self,
+        page: Any,
+        search_box: Any,
+        query: str,
+        *,
+        require_exact_name: bool = False,
+    ) -> tuple[list[ContactMatch], str]:
+        """Search WhatsApp using common casing variants when its UI returns no matching rows."""
+        variants = [query]
+        if not normalize_phone_number(query):
+            for variant in (query.lower(), query.title(), query.upper()):
+                if variant and variant not in variants:
+                    variants.append(variant)
+
+        filtered: list[ContactMatch] = []
+        match_kind = "NOT_FOUND"
+        for variant in variants:
+            self._clear_and_type_impl(search_box, variant)
+            if self.settle_scale > 0.0:
+                time.sleep(0.5 * self.settle_scale)
+            rows = self._extract_contact_rows_impl(page)
+            filtered, match_kind = self._filter_contacts_for_query(rows, query)
+            if require_exact_name and filtered:
+                exact_only = [
+                    match
+                    for match in filtered
+                    if normalize_text(match.display_name) == normalize_text(query)
+                ]
+                if len(exact_only) == 1:
+                    filtered, match_kind = exact_only, "EXACT"
+            if match_kind != "NOT_FOUND":
+                return filtered, match_kind
+        return filtered, match_kind
 
     def _click_contact_match_impl(self, page: Any, match: ContactMatch) -> bool:
         try:
@@ -870,11 +968,7 @@ class WhatsAppAutomator:
                 )
 
             term = clean_phone if clean_phone else self._resolve_contact_alias(cleaned_query)
-            self._clear_and_type_impl(search_box, term)
-            if self.settle_scale > 0.0:
-                time.sleep(0.5 * self.settle_scale)
-            rows = self._extract_contact_rows_impl(page)
-            filtered, match_kind = self._filter_contacts_for_query(rows, term)
+            filtered, match_kind = self._search_contact_rows_impl(page, search_box, term)
             if match_kind == "NOT_FOUND":
                 return WhatsAppOperationResult(
                     False,
@@ -1119,16 +1213,12 @@ class WhatsAppAutomator:
                         "I couldn't find WhatsApp Web's search box, so I stopped before sending anything.",
                     )
 
-                self._clear_and_type_impl(search_box, clean_recipient)
-                if self.settle_scale > 0.0:
-                    time.sleep(0.5 * self.settle_scale)
-                rows = self._extract_contact_rows_impl(page)
-                filtered, match_kind = self._filter_contacts_for_query(rows, clean_recipient)
-
-                if require_exact_name and filtered:
-                    exact_only = [m for m in filtered if normalize_text(m.display_name) == normalize_text(clean_recipient)]
-                    if len(exact_only) == 1:
-                        filtered, match_kind = exact_only, "EXACT"
+                filtered, match_kind = self._search_contact_rows_impl(
+                    page,
+                    search_box,
+                    clean_recipient,
+                    require_exact_name=require_exact_name,
+                )
 
                 if match_kind == "NOT_FOUND":
                     return WhatsAppOperationResult(

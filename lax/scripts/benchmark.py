@@ -2,7 +2,7 @@
 
 Supports:
 1. Phase 0 Hardware Readiness Check (`--check-only`):
-   Checks Windows CPU AVX2 support (`IsProcessorFeaturePresent(40)`) and available RAM on the 4 GB Core i3 laptop.
+   Checks Windows CPU AVX2 support (`IsProcessorFeaturePresent(40)`) and available RAM on the local laptop.
 2. Local GGUF Model Benchmarking (`--server ... --models ...`):
    Launches `llama-server` for 1-3 local GGUF models and measures TTFT, tokens/sec, and RSS RAM.
 3. 10-Metric Hybrid Model Evaluation (`--evaluate-endpoints` / `--profile-comparison`):
@@ -329,7 +329,7 @@ REFERENCE_MODEL_PROFILES: list[ComprehensiveModelEvaluation] = [
     ComprehensiveModelEvaluation(
         model_id="qwen2.5-0.5b-instruct-q4_k_m.gguf",
         role="Optional Local Fallback (Disabled by Default)",
-        environment="Windows Laptop (HP 15s-du5023TU, Intel Core i3, 4 GB RAM, no AVX2, 2 threads)",
+        environment="Windows Laptop (4 GB RAM, no AVX2, 2 threads)",
         measurement_source="HARDWARE_ESTIMATE",
         avg_latency_s=3.80,
         avg_ttft_s=1.35,

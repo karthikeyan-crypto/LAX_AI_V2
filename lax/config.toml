@@ -49,7 +49,7 @@ min_sentence_words = 3
 
 [cloud_llm]
 enabled = true
-endpoint_env = "LAX_CLOUD_ENDPOINT"  # e.g. https://<your-instabox-host> (set in OS environment, never commit secrets)
+endpoint_env = "LAX_CLOUD_ENDPOINT"  # e.g. https://<your-cloud-host> (set in OS environment, never commit secrets)
 api_key_env = "LAX_CLOUD_API_KEY"    # Bearer token set in OS environment on both InstaBox and Windows laptop
 model_name = "qwen2.5-3b-instruct-q4_k_m.gguf"
 secondary_candidate = "granite-3.3-2b-instruct-Q4_K_M.gguf"
@@ -175,9 +175,8 @@ noise_w = 0.8
 [persona]
 profile = "personal_companion"  # "personal_companion" (default warm/affectionate Personal AI Companion) or "professional_assistant"
 prompts_dir = "lax/brain/prompts"
-owner_gender = "male"
-owner_pronouns = "he/him"
-owner_profile_summary = "Studies AI and Data Science and builds software systems"
+owner_pronouns = "they/them"
+owner_profile_summary = "Builds software and AI systems"
 default_mood = "playful"
 mild_possessiveness = false
 affectionate_tone = true

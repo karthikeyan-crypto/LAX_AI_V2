@@ -301,8 +301,7 @@ export default function App() {
             </h1>
             <p className="text-xs text-slate-400">
               Default mode is <code className="text-slate-200">provider_mode = &quot;cloud&quot;</code> with{' '}
-              <code className="text-slate-200">enable_local_fallback = false</code>: the 4 GB RAM non-AVX2 Intel Core i3
-              laptop runs the local speech pipeline only, while Qwen2.5-3B-Instruct runs on the 4-vCPU / 8 GB RAM
+              <code className="text-slate-200">enable_local_fallback = false</code>:               local computer runs the speech pipeline only, while Qwen2.5-3B-Instruct runs on the 4-vCPU / 8 GB RAM
               InstaBox cloud server.
             </p>
           </div>
@@ -409,7 +408,7 @@ export default function App() {
                 <span>4-Process Isolation</span>
                 <Cpu className="w-4 h-4 text-purple-400" />
               </div>
-              <div className="text-base font-bold font-mono text-slate-100">HP 15s (No AVX2)</div>
+              <div className="text-base font-bold font-mono text-slate-100">Windows Laptop</div>
               <p className="text-xs text-slate-400 mt-1">
                 LAX-Audio, LAX-Speech, LAX-Brain &amp; Tkinter GUI with self-describing audio IPC.
               </p>
@@ -427,11 +426,11 @@ export default function App() {
             </div>
 
             <div className="text-slate-400 pt-2">
-              # 2. Configure Windows Laptop (HP 15s-du5023TU, Core i3, 4 GB RAM, Python 3.11.9):
+              # 2. Configure Windows Laptop:
             </div>
             <div>python -m venv .venv &amp;&amp; .venv\Scripts\activate</div>
             <div>pip install -r requirements.txt</div>
-            <div>set LAX_CLOUD_ENDPOINT=https://your-instabox-host:8443</div>
+            <div>set LAX_CLOUD_ENDPOINT=https://your-cloud-host:8443</div>
             <div>set LAX_CLOUD_API_KEY=your-strong-random-bearer-token</div>
 
             <div className="text-slate-400 pt-2">

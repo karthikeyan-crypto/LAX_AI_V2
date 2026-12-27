@@ -786,16 +786,17 @@ def run_brain_process(config_path: Path, bus: IpcBus, root_pid: int) -> None:
             # 4. Normal conversation (open to ANY speaker — no voiceprint rejection!)
             audio_arr = np.frombuffer(pcm_bytes, dtype=np.float32) if pcm_bytes else None
             use_cloud = llm_client.is_cloud_healthy()
+
+            # Save non-distress facts before building the prompt so they are usable in this turn too.
+            if not persona.is_distress_message(cleaned):
+                if memory_consolidator.extract_immediate_facts(cleaned) > 0:
+                    bus.safe_put(bus.gui_queue, IpcMessage(event=EventType.MEMORY_UPDATED, source="brain"))
+
             decision, emotion_sig, messages = context.build_turn_messages(
                 cleaned,
                 audio_pcm=audio_arr,
                 use_cloud_budget=use_cloud,
             )
-
-            # 5. Extract immediate facts only on non-distress turns
-            if not decision.is_distress:
-                if memory_consolidator.extract_immediate_facts(cleaned) > 0:
-                    bus.safe_put(bus.gui_queue, IpcMessage(event=EventType.MEMORY_UPDATED, source="brain"))
 
             bus.safe_put(
                 bus.gui_queue,

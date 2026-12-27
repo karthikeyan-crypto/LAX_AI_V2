@@ -928,7 +928,7 @@ class TestLaxHybridAgentAndPersonality(unittest.TestCase):
         """Verify spoofed domain prefixes ('https://github.com.evil.com') and private IPs/redirects are blocked."""
         allowlist = self.registry.allowlist
 
-        ok_gh, _ = validate_allowlisted_url("https://github.com/karthikeyan-crypto/LAX_AI", allowlist)
+        ok_gh, _ = validate_allowlisted_url("https://github.com/octocat/Hello-World", allowlist)
         self.assertTrue(ok_gh)
 
         ok_spoof, reason_spoof = validate_allowlisted_url("https://github.com.evil.com/malware", allowlist)

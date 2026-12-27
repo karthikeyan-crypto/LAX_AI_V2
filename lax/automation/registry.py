@@ -328,7 +328,11 @@ def _clean_contact_name(raw: str) -> str:
 def _clean_message_body(raw: str) -> str:
     cleaned = raw.strip(" \t\n\"'")
     cleaned = re.sub(
-        r"^(?:saying|that|tell\s+(?:him|her|them)|message\s+(?:is|reads)|text\s+(?:is|reads)|with(?:\s+the)?\s+(?:message|text))\s*[:,\-]?\s*",
+        r"^(?:saying|that|tell\s+(?:him|her|them)|"
+        r"send\s+(?:(?:it|that)\s+)?(?:to\s+)?(?:him|her|them)|"
+        r"(?:message|text)\s+(?:him|her|them)|"
+        r"message\s+(?:is|reads)|text\s+(?:is|reads)|"
+        r"with(?:\s+the)?\s+(?:message|text))\s*[:,\-]?\s*",
         "",
         cleaned,
         flags=re.I,
@@ -355,10 +359,17 @@ def extract_whatsapp_intent(user_text: str) -> dict[str, Any] | None:
 
     has_whatsapp = bool(WHATSAPP_CUE_RE.search(cleaned))
     has_send_phrase = bool(re.search(r"\b(?:send|message|text)\b", cleaned, re.I))
-    has_message_context = bool(
-        re.search(r"\b(?:a\s+message|a\s+text|tell\s+(?:him|her|them)|saying)\b", cleaned, re.I)
+    has_direct_message_request = bool(
+        re.search(
+            r"^\s*(?:please\s+)?(?:message|text)\s+(?!me\b|this\b|that\b|is\b|was\b)[\w+]",
+            cleaned,
+            re.I,
+        )
     )
-    if not has_whatsapp and not (has_send_phrase and has_message_context):
+    has_message_context = bool(
+        re.search(r"\b(?:a\s+message|a\s+text|tell\s+(?:him|her|them)|saying|as)\b", cleaned, re.I)
+    )
+    if not has_whatsapp and not (has_send_phrase and (has_message_context or has_direct_message_request)):
         return None
 
     # Status check (when not asking to send a message)
@@ -397,7 +408,7 @@ def extract_whatsapp_intent(user_text: str) -> dict[str, Any] | None:
             re.I | re.S,
         ),
         re.compile(
-            r"^(?P<head>.*?)\s+\b(?:saying|with(?:\s+the)?\s+(?:message|text))\s+(?:that\s+)?(?P<msg>.+)$",
+            r"^(?P<head>.*?)\s+\b(?:saying|as|with(?:\s+the)?\s+(?:message|text))\s+(?:that\s+)?(?P<msg>.+)$",
             re.I | re.S,
         ),
         re.compile(
@@ -417,8 +428,8 @@ def extract_whatsapp_intent(user_text: str) -> dict[str, Any] | None:
     # Extract recipient from head_text
     recipient_patterns = (
         re.compile(r"\bsend\s+(?P<rcp>[^,.!?]{1,50}?)\s+(?:a\s+)?(?:whats\s*app\s+)?(?:message|text)\b", re.I),
-        re.compile(r"\bsend\s+(?:a\s+)?(?:whats\s*app\s+)?(?:message|text)\s+to\s+(?P<rcp>[^,.!?]{1,50}?)(?:\s+(?:on|via)\s+whats\s*app|\s+that|\s*$)", re.I),
-        re.compile(r"\b(?:message|text)\s+(?P<rcp>[^,.!?]{1,50}?)(?:\s+(?:on|via)\s+whats\s*app|\s+that|\s*$)", re.I),
+        re.compile(r"\bsend\s+(?:a\s+)?(?:whats\s*app\s+)?(?:message|text)\s+to\s+(?P<rcp>[^,.!?]{1,50}?)(?:\s+(?:on|in|via)\s+whats\s*app|\s+that|\s*$)", re.I),
+        re.compile(r"\b(?:message|text)\s+(?P<rcp>[^,.!?]{1,50}?)(?:\s+(?:on|in|via)\s+whats\s*app|\s+that|\s*$)", re.I),
         re.compile(r"\b(?:find|search(?:\s+for)?|open(?:\s+chat\s+with)?|contact)\s+(?P<rcp>[^,.!?]{1,50}?)(?:\s+(?:on|in)\s+whats\s*app|\s+and\s+send|\s*$)", re.I),
     )
     for pat in recipient_patterns:
@@ -1628,6 +1639,22 @@ class ToolRegistry:
                     wa_op.state = WhatsAppFlowState.CANCELLED
                     self._pending_wa_op = None
                     return False, "I couldn't verify your voice, so I cancelled sending."
+                parsed_request = extract_whatsapp_intent(cleaned)
+                if parsed_request and parsed_request.get("intent") == "send_message":
+                    recipient = str(parsed_request.get("recipient") or wa_op.recipient)
+                    phone = str(parsed_request.get("phone") or wa_op.phone)
+                    msg_body = str(parsed_request.get("message") or "").strip()
+                    if msg_body:
+                        prep_prop = self.build_proposal(
+                            "whatsapp_prepare_message",
+                            {"recipient": recipient, "message": msg_body, "phone": phone},
+                        )
+                        return self._stage_whatsapp_prepare_result(
+                            prep_prop,
+                            speaker_verified=speaker_verified,
+                            remaining_steps=list(self._pending_remaining_steps),
+                            operation_id=wa_op.operation_id,
+                        )
                 msg_body = _clean_message_body(cleaned)
                 if not msg_body:
                     wa_op.state = WhatsAppFlowState.CANCELLED
@@ -1663,12 +1690,6 @@ class ToolRegistry:
                     "CANCELLED_BY_OWNER",
                 )
                 return False, "Okay, I haven't sent anything."
-
-            if (self.require_speaker or self.require_speaker_for_whatsapp_send) and not speaker_verified and normalized_source != "gui_confirm_bar":
-                self._pending_disambiguation = None
-                self._pending_wa_op = None
-                self._pending_remaining_steps.clear()
-                return False, "I couldn't verify your voice while selecting the contact, so I cancelled sending."
 
             chosen = self._resolve_disambiguation_choice(cleaned, disambig)
             if chosen is None:
@@ -1953,7 +1974,7 @@ class ToolRegistry:
                     phone=str(a.get("phone") or ""),
                     timeout_s=self.whatsapp_confirmation_timeout_s,
                 )
-                msg = f"I opened WhatsApp and found {found_name}. What message would you like me to send?"
+                msg = f"I found {found_name} on WhatsApp. What message would you like me to send?"
         elif t == "whatsapp_read_recent":
             res = read_whatsapp_recent_detailed(
                 self.config,
