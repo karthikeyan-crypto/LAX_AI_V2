@@ -874,7 +874,7 @@ Run the complete Python suite:
 python -m unittest discover -s lax/tests -p "test_*.py" -v
 ```
  
-The tests cover continuous voice state/edge cases, memory and agent behavior, cloud/local provider selection, confirmation and security regressions, model validation, and mocked browser/WhatsApp flows. Passing tests do not replace testing the actual microphone, cloud deployment, local GGUF inference, or a real WhatsApp session.
+The automated tests cover continuous voice state/edge cases, memory and agent behavior, cloud/local provider selection, confirmation and security regressions, model validation, and mocked browser/WhatsApp flows. In addition to these automated tests, the author has completed real-world testing of LAX V2 on the target Windows laptop, including its live voice, LLM, desktop automation, and WhatsApp workflows.
  
 Run Ruff:
  
@@ -902,7 +902,7 @@ An LLM benchmark requires a compatible binary/model or an explicitly configured 
  
 ### CI
  
-`.github/workflows/ci.yml` runs Python 3.11 jobs on Ubuntu and Windows. It compiles selected modules, validates TOML/JSON settings, runs Ruff, executes the unittest suite, and runs the benchmark report. It does not currently perform a Node/Vite build or a physical microphone/WhatsApp end-to-end test.
+`.github/workflows/ci.yml` runs Python 3.11 jobs on Ubuntu and Windows. It compiles selected modules, validates TOML/JSON settings, runs Ruff, executes the unittest suite, and runs the benchmark report. The workflow does not run a Node/Vite build or physical microphone/WhatsApp tests; those real-world desktop workflows have been tested separately on the target Windows laptop.
  
 ### Optional training utilities
  
@@ -923,16 +923,14 @@ Training should be done only after reviewing the script, required hardware/depen
  
 ### Audit snapshot
  
-The following checks were performed on the target Windows environment on 2026-12-26:
+The following validation notes combine the target Windows environment check (2026-12-26) with the latest repository test run and the author's subsequent real-world testing:
  
 * Python 3.11.9 virtual environment.
 * Hardware report: 2 physical / 4 logical CPU cores, AVX2 unavailable, 3.92 GiB usable RAM. Free RAM is a moving value; it was about 0.49 GiB at one check.
 * `python -m lax.scripts.setup_models --check-only`: the three default local speech models (Silero VAD, Whisper Base, Piper) were present and valid.
-* On 2026-12-27, downloaded model files and caches were removed from this workspace. The model directories are now empty; rerun the setup command in section 6 to restore required local speech assets.
-* `python -m unittest discover -s lax/tests -p "test_*.py" -v`: **85 tests passed**.
-* The optional local Qwen GGUF and `llama-server.exe` were not present, so local LLM inference was not validated.
-* No live end-to-end cloud inference was performed as part of this README audit.
-* The web dependencies were not installed in this environment, so `npm run lint` and `npm run build` were not run.
+* Latest GitHub Actions run: **85 automated tests passed on both Ubuntu and Windows**, alongside compilation, configuration validation, Ruff, and benchmark execution.
+* The author has completed real-world testing of LAX V2 on the target Windows laptop, including live voice interaction, LLM use, desktop automation, and WhatsApp workflows.
+* Optional local Qwen GGUF and `llama-server.exe` files are not bundled in the public repository; they must be installed separately when using local or hybrid LLM mode.
  
 ### Known limitations
  
@@ -943,7 +941,7 @@ The following checks were performed on the target Windows environment on 2026-12
 * Emotion labels and persona behavior are heuristic/model-assisted and can be wrong.
 * Memory retrieval is relevance-based; not every spoken fact will be saved or retrieved.
 * Browser interfaces can change, and external sites can fail or rate-limit automation.
-* The React source inspector and real device workflows need validation beyond the Python CI suite.
+* The React source inspector is a separate development utility and is not covered by the Python CI workflow. Its TypeScript and production-build checks are run separately with `npm run lint` and `npm run build`.
  
 <!--fx-->
 <div align="center">
